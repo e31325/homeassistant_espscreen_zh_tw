@@ -22,7 +22,6 @@ namespace glass {
 static esp_lcd_panel_handle_t panel_handle = nullptr;
 static Panel panel_facts;
 static void *buffer = nullptr;
-
 static void panel_made(esp_lcd_panel_handle_t made, const esp_lcd_rgb_panel_config_t *config) {
   panel_handle = made;
   // The LVGL display may not exist yet when ESP-IDF creates the RGB panel.
@@ -34,7 +33,6 @@ static void panel_made(esp_lcd_panel_handle_t made, const esp_lcd_rgb_panel_conf
   panel_facts.rgb565 = config->data_width == 16 && (config->bits_per_pixel == 0 || config->bits_per_pixel == 16) &&
                        !config->flags.no_fb && config->num_fbs <= 1;
 }
-
 Panel panel() {
   // LVGL 9 replaced LV_COLOR_16_SWAP with an explicit per-display color format.
   // RGB565_SWAPPED means the two bytes of each RGB565 pixel are stored in big-endian order.
@@ -42,14 +40,11 @@ Panel panel() {
   panel_facts.swapped = display != nullptr && lv_display_get_color_format(display) == LV_COLOR_FORMAT_RGB565_SWAPPED;
   return panel_facts;
 }
-
 bool direct() { return panel_handle != nullptr && panel_facts.rgb565 && bound(); }
-
 void *frame_buffer() {
   if (!buffer && panel_handle && esp_lcd_rgb_panel_get_frame_buffer(panel_handle, 1, &buffer) != ESP_OK) buffer = nullptr;
   return buffer;
 }
-
 void tick() {}
 uint32_t misses() { return 0; }
 std::string watch_said() { return {}; }  // no panel watch either: nothing tells a frame that slipped
