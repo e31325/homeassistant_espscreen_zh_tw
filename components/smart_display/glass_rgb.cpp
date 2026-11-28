@@ -14,8 +14,7 @@
 #if defined(GLASS_RGB)
 #include <esp_lcd_panel_rgb.h>
 #if defined(SCREEN_PICTURES)
-
-#include "lvgl.h"  // LV_COLOR_16_SWAP, LVGL's byte order for this display
+#include "lvgl.h"  // LVGL 9 display color format, including RGB565 byte order
 
 namespace glass {
 
@@ -26,28 +25,38 @@ static void *buffer = nullptr;
 
 static void panel_made(esp_lcd_panel_handle_t made, const esp_lcd_rgb_panel_config_t *config) {
   panel_handle = made;
-  panel_facts.swapped = LV_COLOR_16_SWAP;
+  // The LVGL display may not exist yet when ESP-IDF creates the RGB panel.
+  // panel() reads its color format later, when the image path asks for it.
+  panel_facts.swapped = false;
   panel_facts.w = static_cast<int>(config->timings.h_res);
   panel_facts.h = static_cast<int>(config->timings.v_res);
   // A frame buffer of its own (not one the display hands in) of one RGB565 pixel to every 16-bit word of the bus.
   panel_facts.rgb565 = config->data_width == 16 && (config->bits_per_pixel == 0 || config->bits_per_pixel == 16) &&
                        !config->flags.no_fb && config->num_fbs <= 1;
 }
-Panel panel() { return panel_facts; }
+
+Panel panel() {
+  // LVGL 9 replaced LV_COLOR_16_SWAP with an explicit per-display color format.
+  // RGB565_SWAPPED means the two bytes of each RGB565 pixel are stored in big-endian order.
+  lv_display_t *display = lv_display_get_default();
+  panel_facts.swapped = display != nullptr && lv_display_get_color_format(display) == LV_COLOR_FORMAT_RGB565_SWAPPED;
+  return panel_facts;
+}
+
 bool direct() { return panel_handle != nullptr && panel_facts.rgb565 && bound(); }
+
 void *frame_buffer() {
   if (!buffer && panel_handle && esp_lcd_rgb_panel_get_frame_buffer(panel_handle, 1, &buffer) != ESP_OK) buffer = nullptr;
   return buffer;
 }
+
 void tick() {}
 uint32_t misses() { return 0; }
 std::string watch_said() { return {}; }  // no panel watch either: nothing tells a frame that slipped
 void note_log_line() {}
 void note_finger(bool) {}
-
 }  // namespace glass
 #endif  // SCREEN_PICTURES
-
 // ESP-IDF makes the RGB panel for ESPHome's display: its handle and its size are picked up here as they are made
 // (-Wl,--wrap=esp_lcd_new_rgb_panel, engine_build.py on every S3 with an RGB panel). On a board without pictures
 // (no camera feature: the SenseCAP Indicator D1) the wrap only passes the call on, so the link finds it either way
