@@ -286,3 +286,35 @@ class TheApp(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+@unittest.skipUnless(HAS_AIOHTTP, 'needs aiohttp')
+class SourceOption(unittest.TestCase):
+    """zh-hant fork: the app's prebuilt_source option points the quick start at the local network (zh-hant/README.md)."""
+
+    def option(self, text):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'options.json'
+            if text is not None:
+                path.write_text(text)
+            import prebuilt
+            return prebuilt.option_source(path)
+
+    def test_the_option_is_read_and_tidied(self):
+        self.assertEqual(self.option('{"prebuilt_source": " http://homeassistant:8123/local/tessera-prebuilt/ "}'),
+                         'http://homeassistant:8123/local/tessera-prebuilt')
+        for text in (None, '', '{}', '{"prebuilt_source": ""}', '{"prebuilt_source": 3}', '[]', 'not json'):
+            with self.subTest(text):
+                self.assertIsNone(self.option(text))
+
+    def test_the_environment_wins_over_the_option_and_the_option_over_github(self):
+        import prebuilt
+        with patch.object(prebuilt, 'option_source', return_value='http://lan/x'):
+            with patch.dict(os.environ, {'ESP_SCREENS_PREBUILT': 'http://env/y'}):
+                self.assertEqual(Prebuilt().source, 'http://env/y')
+            with patch.dict(os.environ):
+                os.environ.pop('ESP_SCREENS_PREBUILT', None)
+                self.assertEqual(Prebuilt().source, 'http://lan/x')
+        with patch.object(prebuilt, 'option_source', return_value=None), patch.dict(os.environ):
+            os.environ.pop('ESP_SCREENS_PREBUILT', None)
+            self.assertEqual(Prebuilt().source, prebuilt.RELEASE)

@@ -39,9 +39,23 @@ class Unavailable(Exception):
     """There is no prebuilt firmware to install now; the message is for the build's log."""
 
 
+OPTIONS = '/data/options.json'
+
+
+def option_source(path=OPTIONS):
+    """The app's own `prebuilt_source` option (config.yaml, zh-hant fork): the address of a manifest and its images on
+    the local network, to test a quick start before anything is on GitHub. Empty or absent: None."""
+    try:
+        with open(path, encoding='utf-8') as file:
+            value = json.load(file).get('prebuilt_source')
+    except (OSError, ValueError, AttributeError):
+        return None
+    return value.strip().rstrip('/') if isinstance(value, str) and value.strip() else None
+
+
 class Prebuilt:
     def __init__(self, source=None):
-        self.source = source or os.environ.get('ESP_SCREENS_PREBUILT', RELEASE)
+        self.source = source or os.environ.get('ESP_SCREENS_PREBUILT') or option_source() or RELEASE
         self.kept = None    # (until, ref, manifest or None)
         self.asking = asyncio.Lock()
 

@@ -60,3 +60,6 @@ packages/boards/lab-*.yaml
 /zh-hant/secrets.yaml
 /zh-hant/.esphome/
 /zh-hant/firmware/
+
+# zh-hant fork: quick start files to test on the local network (zh-hant/README.md)
+/local-test/

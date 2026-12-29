@@ -26,7 +26,10 @@ panel_icon: mdi:view-grid
 panel_title: Tessera
 panel_admin: true
 options: {}
-schema: {}
+schema:
+  # zh-hant fork: where the quick start reads its manifest and images instead of the release on GitHub, such as
+  # http://homeassistant:8123/local/tessera-prebuilt, to test before anything is published (zh-hant/README.md).
+  prebuilt_source: "url?"
 
 map:
   - homeassistant_config:rw
