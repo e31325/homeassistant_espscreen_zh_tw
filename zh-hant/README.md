@@ -102,16 +102,20 @@ add-on 裡按「更新」。
 
 - 通用韌體：`local-test/firmware/guition-4848s040-zh-hant-quickstart-generic-0.83.0.bin`（由 release 用的 .bin.gz 解開，
   sha256 和 `zh-hant.json` 一致）。它沒有 passport：直接燒會用隨機金鑰、不連網、畫面要求重新用 USB 安裝。
-- 填 passport（不編譯）：先把 `zh-hant/secrets.yaml.example` 複製成 `zh-hant/secrets.yaml` 填值（放在這裡或主 checkout 都可），再
+- 填 passport（不編譯）：先把 `zh-hant/secrets.yaml.example` 複製成 `secrets.yaml` 填值（放 repo 根目錄用 `--secrets secrets.yaml`，
+  或放 `zh-hant/`），每台螢幕名稱自動帶 6 碼尾綴：`device_name`（前綴，可不填，預設 `esp-screen`）-尾綴，
+  HA 名稱 `device_friendly_name`（預設「觸控螢幕」）尾綴，熱點「Tessera 觸控螢幕 尾綴」；Wi-Fi、API 金鑰、OTA 密碼所有螢幕共用。
+  - 一台接一台燒（推薦，同一行重複跑）：讀這台 MAC 後六碼當尾綴，產出後直接從 0x0 寫入，同一台重燒名稱不變：
 
-      .venv-esphome-2026.11.1/bin/python zh-hant/fill_passport.py
+        .venv-esphome-2026.11.1/bin/python zh-hant/fill_passport.py --secrets secrets.yaml --flash
 
-  產出 `local-test/firmware/<device_name>-zh-hant-quickstart.bin`（權限 600，只有 0xC000 的 4 KB 和通用版不同）。
+    多個序列埠時指定：`--flash /dev/cu.usbmodemXXXX`。
+  - 先做檔案再自己燒：`--count 5` 產出 5 個各帶隨機碼的 .bin 到 `local-test/firmware/screens/`（權限 600，只有 0xC000 的
+    4 KB 和通用版不同），每個 .bin 只燒一台：
+
+        .venv-esphome-2026.11.1/bin/esptool --chip esp32s3 write-flash 0x0 local-test/firmware/screens/<名稱>-zh-hant-quickstart.bin
+
   缺值時只列出缺哪幾項；畫面不印任何值。螢幕直立安裝加 `--upright`。
-- 燒錄（USB 線接 Mac，從 0x0 寫，不要整片清除）：
-
-      .venv-esphome-2026.11.1/bin/esptool --chip esp32s3 write-flash 0x0 local-test/firmware/<device_name>-zh-hant-quickstart.bin
-
   映像只到 0x63D660，設定區 NVS 在 0xF90000，所以觸控校準、經熱點改過的 Wi-Fi 等設定會保留。
   不要用 ESPHome Web 的 INSTALL 或 `erase-flash`：會整片清除，設定就沒了。
 - 和 add-on 的關係：add-on 認螢幕靠 /config/esphome 裡的 YAML。`device_name` 和 `api_encryption_key` 和現有螢幕一樣，
