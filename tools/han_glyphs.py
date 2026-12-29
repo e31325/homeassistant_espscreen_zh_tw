@@ -14,8 +14,8 @@ characters, in one place:
 
 It writes, from those:
 
-- in packages/core.yaml: SCRIPT_GLYPHS_HAN (all of them), SCRIPT_GLYPHS_HAN_COMMON (the interface, 3500 common characters
-  and the names) and SCRIPT_GLYPHS_HAN_UI (the interface and punctuation alone);
+- in packages/core.yaml: SCRIPT_GLYPHS_HAN (all of them) and SCRIPT_GLYPHS_HAN_COMMON (the interface and punctuation,
+  3500 common characters and the names);
 - the same full set as SCRIPT_GLYPHS['han'] in screen_manager/app/drawn_text.py, so the app sends a zh-Hant screen
   the Chinese of names, titles and songs instead of leaving it out;
 - fonts/NotoSansTC-Medium-han.otf: Noto Sans TC Medium cut to those characters (fontTools' pyftsubset), from the
@@ -122,7 +122,7 @@ def main():
         print('Noto Sans TC lacks:', ''.join(sorted(lacking)))
 
     core = CORE.read_text(encoding='utf-8')
-    core = replace_line(core, 'SCRIPT_GLYPHS_HAN_UI', ui)
+    core = re.sub(r'(?m)^  SCRIPT_GLYPHS_HAN_UI: "[^"]*"\n', '', core)  # an older list of this tool's
     core = replace_line(core, 'SCRIPT_GLYPHS_HAN_COMMON', common)
     core = replace_line(core, 'SCRIPT_GLYPHS_HAN', full)
     CORE.write_text(core, encoding='utf-8')
@@ -140,7 +140,7 @@ def main():
     options.notdef_outline = True
     font = subset.load_font(args.source, options)
     cutter = subset.Subsetter(options)
-    cutter.populate(text=full)
+    cutter.populate(text=full + '\u3000')  # the one glyph of a Chinese font on a screen in another language
     cutter.subset(font)
     subset.save_font(font, str(FONT), options)
     print(f'{len(ui)} interface characters, {len(common)} common, {len(full)} in all; {FONT.name} {FONT.stat().st_size // 1024} KB')

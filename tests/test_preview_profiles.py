@@ -45,13 +45,20 @@ class Profiles(unittest.TestCase):
     def test_every_text_font_draws_the_letters_of_every_language(self):
         """One set of fonts draws the screens of every language, where a screen carries its own language's letters
         alone: a Russian screen's names stood in the editor as boxes (GitHub #465)."""
-        letters = set().union(*drawn_text.SCRIPT_GLYPHS.values())
+        # Chinese is not in the text fonts but in the two they fall back to (packages/core.yaml, HAN_*), with the common
+        # list (preview_profiles.every_han): what a preview draws of it is checked there.
+        letters = set().union(*(chars for script, chars in drawn_text.SCRIPT_GLYPHS.items() if script != 'han'))
+        common = set(re.search(r'(?m)^  SCRIPT_GLYPHS_HAN_COMMON: "([^"]*)"', preview_profiles.profiles.CORE.read_text(encoding='utf-8'))[1])
         for profile in self.made:
             text = '\n'.join(profile.drawn.fonts)
             for font in ('headline', 'watch_value', 'label', 'sublabel', 'sublabel_big'):
                 own = re.search(r'(?m)^    id: ' + font + r'\n(?:    .*\n)*?    glyphs: (\[(?s:.*?)\])$', text)
                 self.assertIsNotNone(own, f'{profile.key}: {font}')
                 self.assertFalse(letters - set(own[1]), f'{profile.key}: {font}')
+            for font in ('han_small', 'han_large'):
+                own = re.search(r'(?m)^    id: ' + font + r'\n(?:    .*\n)*?    glyphs: (\[(?s:.*?)\])$', text)
+                self.assertIsNotNone(own, f'{profile.key}: {font}')
+                self.assertFalse(common - set(own[1]), f'{profile.key}: {font}')
 
     def test_a_glass_without_a_board_takes_the_one_tried_furthest(self):
         # The first profile of a density is the one a hand-sized preview screen gets (model/preview.ts profileOf).

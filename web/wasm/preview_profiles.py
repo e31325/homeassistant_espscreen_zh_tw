@@ -58,7 +58,16 @@ def every_script(raw):
     carries those of its own language alone; the preview draws the screens of every language with one set of fonts
     (GitHub #465). It shows no more than a screen does: the app leaves the letters a screen's language does not carry out
     of the names it sends, to a preview too, and has them as boxes in a title (screen_manager/app/drawn_text.py)."""
-    return ''.join(value for key, value in sorted(raw.items()) if key.startswith('SCRIPT_GLYPHS_'))
+    return ''.join(value for key, value in sorted(raw.items())
+                   if key.startswith('SCRIPT_GLYPHS_') and not key.startswith('SCRIPT_GLYPHS_HAN'))
+
+
+def every_han(raw):
+    """The Chinese the preview draws (packages/core.yaml, HAN_*): not in the Latin fonts as the other scripts, but in the two
+    Chinese fonts a screen in zh-Hant falls back to, each with the common list (the interface, 3500 common characters,
+    Home Assistant's names) rather than a screen's full one, so a font pack grows by some 2 MB and not 4."""
+    common = raw.get('SCRIPT_GLYPHS_HAN_COMMON', '')
+    return {'HAN_SMALL': common, 'HAN_LARGE': common}
 
 
 @dataclass(frozen=True)
@@ -80,6 +89,7 @@ def drawn(entry, dpi):
     raw = profiles.raw_substitutions(ROOT / entry)
     raw['DISPLAY_DPI'] = density(dpi, raw)
     raw['SCRIPT_GLYPHS'] = every_script(raw)
+    raw.update(every_han(raw))
     values = profiles.evaluate(raw)
     values.update(CAMERA_PAINT_FILL='', CALIBRATION_PAINT_FILL='')
     core = profiles.resolve(profiles.CORE.read_text(), values)
@@ -108,6 +118,8 @@ def _boot(core, values):
     bindings = re.findall(r'\w+::\w+ = id\(\w+\)->get_lv_(?:font|image_dsc)\(\);', core)
     # The icon font behind each text font (text_icons.h): an emoji in a title or a name comes as an icon's character.
     text_icons = re.search(r'text_icons::bind\([^;]+;', core)[0]
+    # The Chinese fonts between the text fonts and their icons (packages/core.yaml, HAN_*).
+    text_icons += ''.join(re.findall(r'text_icons::bind_through\([^;]+;', core))
     # Settings use the same fonts and long-press strip as the physical screen. Its geometry and touch tolerances come
     # from the resolved boot code, so profile updates also reach the preview.
     hold = re.search(r'settings_screen::attach_hold\([^;]+;', core)[0].replace('id(home_page)->obj', 'lv_screen_active()')

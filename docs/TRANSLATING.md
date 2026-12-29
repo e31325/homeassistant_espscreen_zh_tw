@@ -122,21 +122,24 @@ list of its own in both places, letters the text font (Roboto) has.
 
 ### Chinese
 
-Roboto has no Chinese, and some 7,000 characters in five sizes are far more than a firmware holds (11.8 MB on a
-Guition 4848S040, whose app partition is 7.75 MB). So a screen built in `zh-Hant` takes its Chinese from Noto Sans TC
-(OFL, `fonts/NotoSansTC-OFL.txt`), an `extras` entry of each text font, with as many characters as its size allows:
+Roboto has no Chinese, and some 7,000 characters in each of the five text sizes are far more than a firmware holds
+(11.8 MB on a Guition 4848S040, whose app partition is 7.75 MB). So a screen built in `zh-Hant` draws its Chinese from
+two fonts of its own, cut from Noto Sans TC (OFL, `fonts/NotoSansTC-OFL.txt`), which the text fonts fall back to:
 
-- `tools/han_glyphs.py --source <NotoSansTC-Medium.otf>` writes three lists into `packages/core.yaml`:
-  `SCRIPT_GLYPHS_HAN_UI` (every character of the `screen` texts of `zh-Hant.json`, and punctuation),
-  `SCRIPT_GLYPHS_HAN_COMMON` (those, 3500 common characters and Home Assistant's names) and `SCRIPT_GLYPHS_HAN` (those and
-  jf7000); the full list as `SCRIPT_GLYPHS['han']` in `drawn_text.py`, so the app sends a Chinese screen its names;
-  and `fonts/NotoSansTC-Medium-han.otf`, the font cut to them. `--from-ha` (with `HA_URL` and `HA_TOKEN`) first
-  collects the friendly name of every entity into `fonts/han/names.txt`; `fonts/han/extra.txt` takes anything else.
-- `HAN_<FONT>` in `packages/core.yaml` names the list of each font: `label` the full list, `sublabel` and
-  `sublabel_big` the common one, `headline` and `watch_value` the interface (85.6 % of the app partition on a Guition
-  4848S040, 2026-12-29). At boot (`HAN_FALLBACK`) a font with fewer characters finds the rest in one with more:
-  `watch_value` -> `headline` -> `sublabel_big` -> `label`, `sublabel` -> `label`. A character of the full list is
-  then drawn in a smaller size rather than left out; one outside it is left out by the app.
+- `han_small`, at the label's size, behind `label`, `sublabel` and `sublabel_big`; `han_large`, at the headline's size,
+  behind `headline` and `watch_value`. Latin letters and digits keep the sizes they had. At boot
+  `text_icons::bind_through` puts each in front of the icon font its text fonts had, so an icon in a text still comes.
+- `tools/han_glyphs.py --source <NotoSansTC-Medium.otf>` writes two lists into `packages/core.yaml`:
+  `SCRIPT_GLYPHS_HAN_COMMON` (every character of the `screen` texts of `zh-Hant.json`, punctuation, 3500 common
+  characters and Home Assistant's names) and `SCRIPT_GLYPHS_HAN` (those and justfont's jf7000); the full list as `SCRIPT_GLYPHS['han']` in `drawn_text.py`, so the app's `clean_text` keeps the
+  Chinese of a name for a Chinese screen; and `fonts/NotoSansTC-Medium-han.otf`, the font cut to them. `--from-ha` (with
+  `HA_URL` and `HA_TOKEN`) first collects the friendly name of every entity into `fonts/han/names.txt`;
+  `fonts/han/extra.txt` takes anything else.
+- `HAN_SMALL` (the full list) and `HAN_LARGE` (the common one) say what each holds, `HAN_SMALL_SIZE` and
+  `HAN_LARGE_SIZE` how large. A Guition 4848S040 built so takes 78.1 % of its app partition (2026-12-29; 46.0 % in
+  English); the full list in `han_large` as well would be about 95 %. A screen in any other language has one glyph in each.
+- The editor's preview draws both with the common list (`web/wasm/preview_profiles.py`, `every_han`).
+- The app measures a name in UTF-8 bytes, three a Chinese character: the top bar's 40 bytes are some 13 characters.
 
 `zh-hant/` builds such a screen from a checkout (`zh-hant/README.md`).
 

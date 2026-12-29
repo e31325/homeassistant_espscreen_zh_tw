@@ -50,4 +50,19 @@ void bind(std::initializer_list<const Font *> texts, std::initializer_list<const
   }
 }
 
+// Hang a font of another script between text fonts and their icons (packages/core.yaml, HAN_*: the Chinese of a screen
+// in zh-Hant): each text font finds a character it lacks in `script`, and `script` an icon in the icon font that fits
+// its own line. Called after bind(), it puts `script` in front of the icon each text font had. A text font of another
+// size shares the one `script`, so its icons come at `script`'s size, which is the reason there are two of them.
+template <typename Font>
+void bind_through(const Font *script, std::initializer_list<const Font *> texts,
+                  std::initializer_list<const Font *> icons) {
+  if (!script) return;
+  const Font *icon = pick<Font>(script->line_height, icons);
+  if (icon != script) const_cast<Font *>(script)->fallback = icon;
+  for (const Font *text : texts) {
+    if (text && text != script) const_cast<Font *>(text)->fallback = script;
+  }
+}
+
 }  // namespace text_icons

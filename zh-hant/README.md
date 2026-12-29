@@ -3,6 +3,14 @@
 這個資料夾從本機 clone 編出「螢幕介面是正體中文、能顯示中文名稱」的 Guition 4848S040 韌體。原理和字集配置寫在
 [docs/TRANSLATING.md「Chinese」](../docs/TRANSLATING.md#chinese)。
 
+中文另外做成兩個 Noto Sans TC 字型，五個文字字型透過 LVGL fallback 共用：
+
+- 18 px 放全部 7208 字，給 label、sublabel、sublabel_big 用
+- 27 px 放常用 3549 字（含 HA 名稱），給 headline、watch_value 用
+
+英數維持原本字級。韌體佔 app 分區 78.1%。要讓 27 px 也放全部字，把 `packages/core.yaml` 的
+`HAN_LARGE` 改成 `"${HAN_GLYPHS}"` 即可，約會到 95%。
+
 ## 1. 準備（只做一次）
 
 ```bash

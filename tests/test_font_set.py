@@ -21,6 +21,7 @@ ICONS = {'materialdesign_icons_mini', 'materialdesign_icons', 'materialdesign_ic
 MARK = {'brand_wordmark'}
 # The boards whose glass takes a large cover tile (media_large.h) and nothing else on it: packages/features/large-title.yaml.
 LARGE = {'large_title', 'large_setpoint'}
+HAN = {'han_small', 'han_large'}  # the Chinese the text fonts fall back to (packages/core.yaml, HAN_*)
 
 
 resolved = functools.cache(profiles.resolved)   # a board's packages filled in, once for all tests
@@ -34,7 +35,7 @@ class FontSetTests(unittest.TestCase):
     def test_every_board_renders_the_set_and_nothing_else(self):
         for name in profiles.PROFILES:
             with self.subTest(name):
-                self.assertEqual({font for font, _ in fonts(name)}, TEXT | DIGITS | ICONS | MARK | (LARGE if 'FONT_LARGE_TITLE: "large_title"' in resolved(name) else set()))
+                self.assertEqual({font for font, _ in fonts(name)}, TEXT | DIGITS | ICONS | MARK | HAN | (LARGE if 'FONT_LARGE_TITLE: "large_title"' in resolved(name) else set()))
 
     def test_the_bedside_clock_takes_the_display_step_where_its_own_would_be_barely_larger(self):
         # A 4-inch Guition and a CYD: the page takes digits less than a fifth larger than half its width, so the clock

@@ -35,6 +35,19 @@ int main() {
   text_icons::bound = false;
   text_icons::bind<Font>({&watch}, {&watch});
   assert(!text_icons::bound && watch.fallback == nullptr);
+  // bind_through puts a font of another script (the Chinese of a screen in zh-Hant) between the text fonts and their
+  // icons: each text font falls back to it, and it to the icon that fits its own line.
+  Font sublabel{19}, han_small{25}, han_large{36};
+  text_icons::bind<Font>({&label, &sublabel, &headline}, {&big, &mini, &watch});
+  text_icons::bind_through<Font>(&han_small, {&label, &sublabel}, {&big, &mini, &watch});
+  text_icons::bind_through<Font>(&han_large, {&headline, nullptr}, {&big, &mini, &watch});
+  assert(label.fallback == &han_small && sublabel.fallback == &han_small && han_small.fallback == &watch);
+  assert(headline.fallback == &han_large && han_large.fallback == &mini);
+  // None, or a text font that is the script font itself, changes nothing: no ring.
+  text_icons::bind_through<Font>(nullptr, {&label}, {&watch});
+  assert(label.fallback == &han_small);
+  text_icons::bind_through<Font>(&han_small, {&han_small}, {&watch});
+  assert(han_small.fallback == &watch);
   std::puts("text_icons: ok");
   return 0;
 }
