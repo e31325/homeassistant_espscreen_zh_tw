@@ -98,6 +98,27 @@ add-on 裡按「更新」。
 - GitHub：push 到 `zh-hant` 會觸發 `.github/workflows/prebuilt.yml`，在 release `prebuilt` 上傳每塊板子的
   `<board>.bin.gz` 與 `zh-hant.json` manifest。
 
+### 直接用 USB 燒 quick start 的 .bin（不編譯、不經 add-on）
+
+- 通用韌體：`local-test/firmware/guition-4848s040-zh-hant-quickstart-generic-0.83.0.bin`（由 release 用的 .bin.gz 解開，
+  sha256 和 `zh-hant.json` 一致）。它沒有 passport：直接燒會用隨機金鑰、不連網、畫面要求重新用 USB 安裝。
+- 填 passport（不編譯）：先把 `zh-hant/secrets.yaml.example` 複製成 `zh-hant/secrets.yaml` 填值（放在這裡或主 checkout 都可），再
+
+      .venv-esphome-2026.11.1/bin/python zh-hant/fill_passport.py
+
+  產出 `local-test/firmware/<device_name>-zh-hant-quickstart.bin`（權限 600，只有 0xC000 的 4 KB 和通用版不同）。
+  缺值時只列出缺哪幾項；畫面不印任何值。螢幕直立安裝加 `--upright`。
+- 燒錄（USB 線接 Mac，從 0x0 寫，不要整片清除）：
+
+      .venv-esphome-2026.11.1/bin/esptool --chip esp32s3 write-flash 0x0 local-test/firmware/<device_name>-zh-hant-quickstart.bin
+
+  映像只到 0x63D660，設定區 NVS 在 0xF90000，所以觸控校準、經熱點改過的 Wi-Fi 等設定會保留。
+  不要用 ESPHome Web 的 INSTALL 或 `erase-flash`：會整片清除，設定就沒了。
+- 和 add-on 的關係：add-on 認螢幕靠 /config/esphome 裡的 YAML。`device_name` 和 `api_encryption_key` 和現有螢幕一樣，
+  HA 的 ESPHome 整合會直接接回去，add-on 也照那份 YAML 認得它；換新名字則 HA 會發現新裝置、要你輸入金鑰，
+  add-on 不會自動有它的設定。⚠ 若那份 YAML 是上游版產生的，別按上游 add-on 的「更新」：它會照上游套件重編，
+  蓋回沒有中文的韌體。
+
 ### 發佈前在區網測試（不 push、不建 release）
 
 GitHub 上還沒有東西時，HA 加不了這個倉庫，所以先把 add-on 當「本機附加元件」裝，並讓 quick start 改讀區網上的檔案。
