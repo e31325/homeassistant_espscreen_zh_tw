@@ -90,7 +90,8 @@ async def give_key(node, key):
     from aioesphomeapi import ZERO_NOISE_PSK
     client = await _connect(f'{node}.local', ZERO_NOISE_PSK)
     try:
-        return await client.noise_encryption_set_key(base64.b64decode(key))
+        # The key as its base64 text: the screen decodes it itself (api_connection.cpp), as Home Assistant sends it.
+        return await client.noise_encryption_set_key(key.encode())
     finally:
         with contextlib.suppress(Exception):
             await client.disconnect()

@@ -69,5 +69,16 @@ class FindScreens(unittest.TestCase):
             asyncio.run(self.store.add(FakeHa([]), 'kitchen-plug'))
 
 
+class GiveKey(unittest.TestCase):
+    def test_sends_the_key_as_base64_text(self):
+        key = base64.b64encode(bytes(range(32))).decode()
+        client = mock.Mock()
+        client.noise_encryption_set_key = mock.AsyncMock(return_value=True)
+        client.disconnect = mock.AsyncMock()
+        with mock.patch.object(glass_screens, '_connect', mock.AsyncMock(return_value=client)):
+            self.assertTrue(asyncio.run(glass_screens.give_key('tessera-83e850', key)))
+        client.noise_encryption_set_key.assert_awaited_once_with(key.encode())
+
+
 if __name__ == '__main__':
     unittest.main()
