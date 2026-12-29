@@ -278,7 +278,12 @@ settings_screen::icon_font = materialdesign_icons_mini;
 text_icons::bind({headline, watch_value, label,
                             sublabel, sublabel_big},
                            {materialdesign_icons, materialdesign_icons_mini,
-                            watch_icon});
+                            watch_icon});text_icons::bind_through(han_small, {label, sublabel,
+                                   sublabel_big},
+                                   {materialdesign_icons, materialdesign_icons_mini,
+                                    watch_icon});text_icons::bind_through(han_large, {headline, watch_value},
+                                   {materialdesign_icons, materialdesign_icons_mini,
+                                    watch_icon});
 screen_input::touch_guard.configure(0, 20);
 screen_input::edge_swipe.configure(25, 31);
 screen_input::edge_snap_band = 53;
