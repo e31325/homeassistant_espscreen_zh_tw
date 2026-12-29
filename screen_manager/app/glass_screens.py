@@ -102,9 +102,29 @@ async def give_key(node, key):
             await client.disconnect()
 
 
+def ha_key(node, config=None):
+    """The key Home Assistant's ESPHome integration keeps for a screen (its config entry), or None. It is the key the
+    screen takes, so an app installed anew, or from another repository (a store of its own), still reaches a screen
+    another copy of it added. Read from Home Assistant's own folder (config.yaml maps it); never written."""
+    folder = Path(config or os.environ.get('HA_CONFIG', '/homeassistant'))
+    try:
+        entries = json.loads((folder / '.storage' / 'core.config_entries').read_text(encoding='utf-8'))['data']['entries']
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, dict) or not isinstance(entry.get('data'), dict):
+            continue
+        data = entry['data']
+        if entry.get('domain') == 'esphome' and (data.get('device_name') == node or str(data.get('host', '')).split('.')[0] == node):
+            key = data.get('noise_psk')
+            return key if ha_pairing.usable_key(key) else None
+    return None
+
+
 class GlassScreens:
-    def __init__(self, path):
+    def __init__(self, path, config=None):
         self.path = Path(path)
+        self.config = config  # Home Assistant's folder; HA_CONFIG or /homeassistant when None
         self.kept = self._read()
         self.asked = {}  # node -> (monotonic time, what it said or None)
 
@@ -117,6 +137,12 @@ class GlassScreens:
 
     def _write(self):
         write_text(self.path, json.dumps(self.kept, ensure_ascii=False, indent=2))  # 0600: it holds the keys
+
+    def key_of(self, node):
+        """The key a screen set up on the glass takes: the one this app gave it, else the one Home Assistant has for it
+        (ha_key). None for a screen neither knows."""
+        key = (self.kept.get(node) or {}).get('api_key')
+        return key if ha_pairing.usable_key(key) else ha_key(node, self.config)
 
     def ours(self):
         """The screens added this way, as ha_pairing's `ours`."""
@@ -135,7 +161,7 @@ class GlassScreens:
         self.asked = {node: seen for node, seen in self.asked.items() if node in nodes}
         due = [node for node in nodes if node not in self.asked
                or (self.asked[node][1] is None and now - self.asked[node][0] >= ASK_AGAIN)]
-        fresh = await asyncio.gather(*(probe(node, (self.kept.get(node) or {}).get('api_key')) for node in due))
+        fresh = await asyncio.gather(*(probe(node, self.key_of(node)) for node in due))
         for node, answer in zip(due, fresh):
             self.asked[node] = (now, answer)
         answers = [self.asked[node][1] for node in nodes]
@@ -150,9 +176,8 @@ class GlassScreens:
         if not NODE.fullmatch(node or ''):
             raise ValueError('not a screen set up on the glass')
         flow = next((f for f in await ha.flows() if ha_pairing.discovered_node(f) == node), None)
-        meta = self.kept.get(node) or {}
-        key = meta.get('api_key')
-        if not ha_pairing.usable_key(key):
+        key = self.key_of(node)
+        if not key:
             key = base64.b64encode(os.urandom(32)).decode()
         answer = await probe(node)
         if answer is not None and answer.get('provisionable', True):
@@ -247,7 +272,7 @@ class GlassUpdates:
         out = []
         for screen in screens:
             node = screen.get('node')
-            if not node or node not in self.glass.kept:
+            if not node or not NODE.fullmatch(node) or not self.glass.key_of(node):
                 continue
             build = self.build_of(screen, registry, states)
             current = build_tuple(build)
@@ -259,8 +284,8 @@ class GlassUpdates:
 
     def start(self, node, screen, host):
         """Send the newest build to one screen, in the background; the view follows it in `job`."""
-        if node not in self.glass.kept:
-            raise ValueError('not a screen this app added')
+        if not NODE.fullmatch(node or '') or not self.glass.key_of(node):
+            raise ValueError('not a screen this app can update: it has no key for it')
         if (self.jobs.get(node) or {}).get('state') in ('downloading', 'sending', 'restarting'):
             return self.jobs[node]
         self.jobs[node] = {'state': 'downloading', 'message': '', 'build': (self.latest or {}).get('build')}
@@ -295,7 +320,7 @@ class GlassUpdates:
             job['build'] = latest['build']
             path = await self.image(latest)
             job['state'] = 'sending'
-            key = self.glass.kept[node]['api_key']
+            key = self.glass.key_of(node)
             from esphome import espota2
             code, _ = await asyncio.get_running_loop().run_in_executor(
                 None, lambda: espota2.run_ota(host or f'{node}.local', OTA_PORT, None, path, noise_psk=key))

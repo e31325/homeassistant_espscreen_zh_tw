@@ -1,3 +1,9 @@
+## 0.4.135.1（正體中文 fork）
+- **Guition ESP32-S3-4848S040 固定韌體透過 Wi-Fi 更新。** 有新版時，編輯器裡螢幕名稱旁會出現「更新韌體」，按一下就更新，Wi-Fi、金鑰、版面全部保留。
+- **換成 GitHub 版或重新安裝也能更新。** 附加元件沒有螢幕的金鑰時，會改用 Home Assistant ESPHome 整合裡的金鑰。
+- **匯出版面時檔名保留中文。**
+- 附加元件的說明、說明文件與設定選項改成正體中文。
+
 ## 0.4.135 (firmware 0.83.0)
 - **Use a screen Tessera doesn't know yet.** In New screen, under **I have another screen**, you can now add a board someone else made ready: with a link, from a folder on your Home Assistant, or from a zip they sent you. Tessera shows who made it and what works, what doesn't and what nobody has tried, before you build anything. These boards are not tested by us, so only add one from someone you trust.
 - **The board helper: make your own board work with an AI.** Download it in the same place and open it in an AI such as Claude Code. It finds out how your board is wired and tests the display and the touch with you over USB. You use the result in Tessera, or send it to someone to try.

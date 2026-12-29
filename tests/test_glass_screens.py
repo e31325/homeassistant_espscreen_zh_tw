@@ -2,6 +2,7 @@
 the screens are stand-ins."""
 import asyncio
 import base64
+import json
 import sys
 import tempfile
 import unittest
@@ -147,6 +148,48 @@ class Updates(unittest.TestCase):
     def test_refuses_a_screen_it_did_not_add(self):
         with self.assertRaises(ValueError):
             self.updates.start('kitchen', self.screens[1], None)
+
+
+
+class KeyFromHomeAssistant(unittest.TestCase):
+    """An app installed anew, or from GitHub after a local copy, has no glass-screens.json of its own: it takes the key
+    Home Assistant's ESPHome integration keeps for the screen."""
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.root = Path(self.folder.name)
+        (self.root / '.storage').mkdir()
+        self.key = base64.b64encode(bytes(range(32))).decode()
+        entries = [{'domain': 'esphome', 'data': {'device_name': 'tessera-83e850', 'host': '192.168.1.9', 'noise_psk': self.key}},
+                   {'domain': 'esphome', 'data': {'host': 'tessera-aaaaaa.local', 'noise_psk': 'not a key'}},
+                   {'domain': 'hue', 'data': {'device_name': 'tessera-bbbbbb', 'noise_psk': self.key}}, 'junk']
+        (self.root / '.storage' / 'core.config_entries').write_text(json.dumps({'data': {'entries': entries}}))
+        self.glass = glass_screens.GlassScreens(self.root / 'glass-screens.json', config=self.root)
+
+    def test_takes_home_assistants_key_when_it_has_none_of_its_own(self):
+        self.assertEqual(self.glass.key_of('tessera-83e850'), self.key)
+        self.assertIsNone(self.glass.key_of('tessera-aaaaaa'), 'a key Home Assistant could not use is no key')
+        self.assertIsNone(self.glass.key_of('tessera-bbbbbb'), 'only the ESPHome integration counts')
+        self.assertIsNone(self.glass.key_of('tessera-cccccc'))
+
+    def test_its_own_key_goes_first(self):
+        own = base64.b64encode(bytes(32)).decode()
+        self.glass.kept['tessera-83e850'] = {'api_key': own}
+        self.assertEqual(self.glass.key_of('tessera-83e850'), own)
+
+    def test_offers_the_update_to_a_screen_only_home_assistant_knows(self):
+        updates = glass_screens.GlassUpdates(self.glass, self.root, source='http://test/glass')
+        updates.latest = {'build': '261229.2', 'ota': {'file': 'a.ota.bin', 'sha256': 'x'}, 'source': 'http://test/glass'}
+        screens = [{'node': 'tessera-83e850', 'device_id': 'd1', 'online': True},
+                   {'node': 'tessera-cccccc', 'device_id': 'd2', 'online': True}]
+        view = updates.view(screens, [], {})
+        self.assertEqual([(s['node'], s['due']) for s in view['screens']], [('tessera-83e850', True)])
+        with self.assertRaises(ValueError):
+            updates.start('tessera-cccccc', screens[1], None)
+
+    def test_no_folder_no_key(self):
+        self.assertIsNone(glass_screens.ha_key('tessera-83e850', self.root / 'missing'))
 
 
 if __name__ == '__main__':
