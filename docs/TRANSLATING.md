@@ -94,7 +94,7 @@ A partial check helps too. Say which sections you went through, and leave `check
 | Latin | English, Dutch, German, French, Italian, Spanish, Portuguese, Polish, Czech, the Nordic languages, Turkish, ... | Every screen: the fonts carry every letter European languages use |
 | Cyrillic | Russian | Yes: the Cyrillic letters go only onto a screen built in a Cyrillic language (see "Letters" below) |
 | Cyrillic, Greek | Ukrainian, Bulgarian, Greek | Possible in the same way: a maintainer adds the language to the list, or a list for a new script. Ask first. |
-| Chinese, Japanese, Korean | | Only on a Guition, with the characters the texts need; a CYD has too little room and shows English |
+| Chinese, Japanese, Korean | Chinese (Traditional, `zh-Hant`) | Chinese on a Guition 4848S040 (see "Chinese" below); a CYD has too little room and shows English |
 | Right-to-left, or letters that join | Arabic, Hebrew, Persian, Thai, Hindi | Not yet: the screens' graphics library doesn't write them without extra work |
 
 The editor and the app's messages work in any language, whatever the screens can draw.
@@ -120,6 +120,26 @@ built in that language. To add a language of a script that has a list, add its c
 the letters it writes that the list lacks to both lists (Ukrainian adds Є, є, І, і, Ї, ї, Ґ and ґ). A new script takes a
 list of its own in both places, letters the text font (Roboto) has.
 
+### Chinese
+
+Roboto has no Chinese, and some 7,000 characters in five sizes are far more than a firmware holds (11.8 MB on a
+Guition 4848S040, whose app partition is 7.75 MB). So a screen built in `zh-Hant` takes its Chinese from Noto Sans TC
+(OFL, `fonts/NotoSansTC-OFL.txt`), an `extras` entry of each text font, with as many characters as its size allows:
+
+- `tools/han_glyphs.py --source <NotoSansTC-Medium.otf>` writes three lists into `packages/core.yaml`:
+  `SCRIPT_GLYPHS_HAN_UI` (every character of the `screen` texts of `zh-Hant.json`, and punctuation),
+  `SCRIPT_GLYPHS_HAN_COMMON` (those, 3500 common characters and Home Assistant's names) and `SCRIPT_GLYPHS_HAN` (those and
+  jf7000); the full list as `SCRIPT_GLYPHS['han']` in `drawn_text.py`, so the app sends a Chinese screen its names;
+  and `fonts/NotoSansTC-Medium-han.otf`, the font cut to them. `--from-ha` (with `HA_URL` and `HA_TOKEN`) first
+  collects the friendly name of every entity into `fonts/han/names.txt`; `fonts/han/extra.txt` takes anything else.
+- `HAN_<FONT>` in `packages/core.yaml` names the list of each font: `label` the full list, `sublabel` and
+  `sublabel_big` the common one, `headline` and `watch_value` the interface (85.6 % of the app partition on a Guition
+  4848S040, 2026-12-29). At boot (`HAN_FALLBACK`) a font with fewer characters finds the rest in one with more:
+  `watch_value` -> `headline` -> `sublabel_big` -> `label`, `sublabel` -> `label`. A character of the full list is
+  then drawn in a smaller size rather than left out; one outside it is left out by the app.
+
+`zh-hant/` builds such a screen from a checkout (`zh-hant/README.md`).
+
 ## The format
 
 - **Placeholders** such as `{n}`, `{name}` or `{time}` stay exactly as they are. Move them to where your sentence needs
@@ -142,7 +162,7 @@ A language's `_meta.plural` names its rule. The languages column names every lan
 | `one_upto_1` | French; _Brazilian Portuguese_ | the first form for 0 and 1 |
 | `slavic_pl` | Polish | one \| few (2-4, 22-24, ...) \| many |
 | `east_slavic` | Russian; _Ukrainian_ | one \| few \| many |
-| `none` | _Chinese, Japanese, Korean_ | one form |
+| `none` | Chinese; _Japanese, Korean_ | one form |
 
 The rules are written four times, each where it runs: `PLURAL_RULES` in `components/smart_display/screen_text_gen.py`
 (the screens, as C++), `PLURAL` in `screen_manager/app/i18n.py`, `PLURAL_RULES` in `web/src/i18n.ts`, and the number of

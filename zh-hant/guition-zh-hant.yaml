@@ -1,0 +1,41 @@
+# ESP Screens in 正體中文 on a Guition ESP32-S3-4848S040, built from this checkout (zh-hant/README.md).
+#
+# The same packages as checkout/guition.yaml (packages/core.yaml and the board file), built in LANGUAGE zh-Hant: the
+# screen's own texts from screen_manager/translations/zh-Hant.json and the Chinese characters from Noto Sans TC
+# (packages/core.yaml, HAN_*). Every value that belongs to one screen comes from zh-hant/secrets.yaml, which Git ignores:
+# its name in ESPHome and Home Assistant, its API key and OTA password (the ones it has now, or Home Assistant can no
+# longer reach it and an update over Wi-Fi is refused), the Wi-Fi.
+substitutions:
+  FONT_DIR: "../fonts"
+  LANGUAGE: "zh-Hant"
+  DEVICE_NAME: !secret device_name
+  DEVICE_FRIENDLY_NAME: !secret device_friendly_name
+
+packages:
+  core: !include ../packages/core.yaml
+  board: !include ../packages/boards/guition-4848s040.yaml
+  hotspot: !include ../packages/features/hotspot.yaml
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [sd_card, smart_display]
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  ap:
+    ssid: "Tessera ${DEVICE_FRIENDLY_NAME}"
+    password: !secret ap_password
+
+captive_portal:

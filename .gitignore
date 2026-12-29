@@ -56,3 +56,7 @@ packages/boards/lab-*.yaml
 
 # tools/prebuilt.py builds here.
 /.prebuilt/
+# A 正體中文 build of one's own screen (zh-hant/README.md): its secrets and ESPHome's build files.
+/zh-hant/secrets.yaml
+/zh-hant/.esphome/
+/zh-hant/firmware/
