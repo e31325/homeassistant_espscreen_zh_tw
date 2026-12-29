@@ -86,3 +86,24 @@ add-on 送來的，而原版 add-on 會先濾掉它不認得的字（`screen_man
 
 另外，add-on 自己也會編譯、更新螢幕韌體。原版 add-on 推送韌體更新時，螢幕會變回沒有中文字型的版本，測試期間不要在
 add-on 裡按「更新」。
+
+## Quick start（免編譯通用韌體）
+
+分支 `zh-hant` 也有自己的 quick start 頻道，和上游的 `main`／`dev` 分開：
+
+- App 端：`screen_manager/app/core/release.py` 的 `REPO` 指向 `xangin/homeassistant_espscreen`，`REF` 為 `zh-hant`，
+  Supervisor 依倉庫網址算出的 slug 雜湊 `c5d72b79` 對應到 `zh-hant` 頻道。ESP-IDF 約束檔與編譯快取仍向上游 release 取。
+- 韌體端：`tools/prebuilt.py` 允許 `han` 文字的語言，並在通用韌體加上 `HAN_ALWAYS: "1"`，所以一份韌體同時帶中文字型，
+  任何語言的螢幕都能顯示中文的裝置名稱。
+- GitHub：push 到 `zh-hant` 會觸發 `.github/workflows/prebuilt.yml`，在 release `prebuilt` 上傳每塊板子的
+  `<board>.bin.gz` 與 `zh-hant.json` manifest。
+
+推上去之後：
+
+0. Home Assistant 只讀倉庫的預設分支：在 fork 的 GitHub「Settings → General → Default branch」改成 `zh-hant`
+   （或把 `zh-hant` 合併進 fork 的 `main`）。
+1. 在 fork 的 GitHub 頁面開啟 Actions，確認 Prebuilt workflow 跑完，release `prebuilt` 出現 `zh-hant.json`。
+2. Home Assistant →「設定」→「附加元件」→「附加元件商店」→ 右上角「倉庫」，加入
+   `https://github.com/xangin/homeassistant_espscreen`（照抄，不加 `#分支`、不加 `.git`，否則雜湊不同，App 會當作沒有頻道）。
+3. 安裝「Tessera（正體中文 fork，xangin）」的 Tessera Screen Manager。原本裝上游版的螢幕不受影響。
+4. 在 App 介面選正體中文，新增螢幕時選 quick start。

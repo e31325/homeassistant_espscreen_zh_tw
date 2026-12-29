@@ -81,10 +81,15 @@ def camera(branch):
     return entry['repo'], entry['path'], entry['release']['sha'], entry['manifest']
 
 
+# The scripts a prebuilt firmware has the letters of: Latin in its own fonts, and Chinese in the two Han fonts this fork
+# gives it whatever its LANGUAGE (HAN_ALWAYS, packages/core.yaml).
+SCRIPTS = ('latin', 'han')
+
+
 def languages():
     """The languages a prebuilt firmware speaks: all but those in letters its fonts lack (docs/TRANSLATING.md)."""
     files = sorted((REPO / 'screen_manager/translations').glob('*.json'))
-    return [path.stem for path in files if (json.loads(path.read_text()).get('_meta') or {}).get('script', 'latin') == 'latin']
+    return [path.stem for path in files if (json.loads(path.read_text()).get('_meta') or {}).get('script', 'latin') in SCRIPTS]
 
 
 def profile(variant, branch):
@@ -97,7 +102,7 @@ def profile(variant, branch):
     if '!secret' in text:
         sys.exit(f'checkout/{board}.yaml names a secret this tool has no stand-in for')
     text = text.replace('substitutions:\n', f'substitutions:\n  DEVICE_NAME: {NAME}\n  DEVICE_FRIENDLY_NAME: Tessera\n'
-                                            '  SWIPE_PAGES_DEFAULT: "1"\n'
+                                            '  SWIPE_PAGES_DEFAULT: "1"\n  HAN_ALWAYS: "1"\n'
                         + ''.join(f'  {name}: {json.dumps(value)}\n' for name, value in parts.items()), 1)
     text += '\nsmart_display:\n  passport: true\n'
     if 'camera_sensor' not in shape.get('features', []):

@@ -8,7 +8,7 @@ name: Prebuilt firmware
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, zh-hant]
     tags: ["screens-v*"]
     paths:            # GitHub looks at these for a branch only, never for a tag
       - "packages/**"
@@ -43,7 +43,7 @@ env:
 
 jobs:
   announce:
-    if: ${{ inputs.release || github.ref_name == 'dev' || startsWith(github.ref, 'refs/tags/screens-v') }}
+    if: ${{ inputs.release || github.ref_name == 'dev' || github.ref_name == 'zh-hant' || startsWith(github.ref, 'refs/tags/screens-v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -56,7 +56,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$REF" = dev || "$REF" =~ ^screens-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a release: $REF"; exit 1; }
+          [[ "$REF" = dev || "$REF" = zh-hant || "$REF" =~ ^screens-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a release: $REF"; exit 1; }
           gh release download prebuilt --pattern "$REF.json" --output previous.json || true
           boards="$(python3 tools/prebuilt.py boards --ref "$REF" --commit "$GITHUB_SHA" --previous previous.json)"
           echo "To build for $REF: $boards"

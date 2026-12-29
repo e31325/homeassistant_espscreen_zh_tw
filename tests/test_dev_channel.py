@@ -67,6 +67,9 @@ class Channel(unittest.TestCase):
         self.assertEqual(hashlib.sha1((url + '#dev').lower().encode()).hexdigest()[:8], 'fa6a7b50')
         self.assertEqual(channel_of('ec8ae0ed_esp_screen_manager'), 'main')
         self.assertEqual(channel_of('fa6a7b50_esp_screen_manager'), 'dev')
+        # The zh-hant fork (core.release REPO): its own URL, added as it is, is the zh-hant channel.
+        self.assertEqual(hashlib.sha1(core.REPO.lower().encode()).hexdigest()[:8], 'c5d72b79')
+        self.assertEqual(channel_of('c5d72b79_esp_screen_manager'), 'zh-hant')
         for slug in ('local_esp_screen_manager', '1234abcd_esp_screen_manager', 'esp_screen_manager', '', None):
             with self.subTest(slug):
                 self.assertIsNone(channel_of(slug))
@@ -94,13 +97,13 @@ class Channel(unittest.TestCase):
 
     def test_a_new_screen_builds_from_the_channel(self):
         data = {'board': 'guition', 'name': 'hall', 'friendly_name': 'Hall'}
-        for channel, ref in ((None, 'main'), ('main', 'main'), ('dev', 'dev')):
+        for channel, ref in ((None, 'zh-hant'), ('zh-hant', 'zh-hant'), ('main', 'main'), ('dev', 'dev')):
             with self.subTest(channel):
                 set_channel(channel)
                 screen = load(installation_yaml(data))
                 self.assertEqual(screen['packages']['display']['ref'], ref)
-                # The components and fonts follow; main is the package's own default and needs no line.
-                self.assertEqual(screen['substitutions'].get('GITHUB_REF'), 'dev' if ref == 'dev' else None)
+                # The components and fonts follow; the fork's zh-hant is the package's own default and needs no line.
+                self.assertEqual(screen['substitutions'].get('GITHUB_REF'), None if ref == core.REF else ref)
 
     def test_every_published_entry_fetches_its_components_and_fonts_from_the_ref(self):
         for path in [*sorted((ROOT / 'packages').glob('*.yaml'))]:
@@ -108,7 +111,7 @@ class Channel(unittest.TestCase):
             if not isinstance(entry, dict) or 'external_components' not in entry:
                 continue
             with self.subTest(path.name):
-                self.assertEqual(entry['substitutions']['GITHUB_REF'], 'main')
+                self.assertEqual(entry['substitutions']['GITHUB_REF'], core.REF)
                 self.assertEqual({source['source']['ref'] for source in entry['external_components']}, {'${GITHUB_REF}'})
                 if 'FONT_DIR' in entry['substitutions']:
                     self.assertIn('/${GITHUB_REF}/fonts', entry['substitutions']['FONT_DIR'])
@@ -209,13 +212,13 @@ class Release(unittest.TestCase):
 
     def test_the_stable_app_builds_from_its_own_tag(self):
         core.set_version('0.4.85')
-        for channel, ref in ((None, 'main'), ('main', 'screens-v0.4.85'), ('dev', 'dev')):
+        for channel, ref in ((None, core.REF), ('main', 'screens-v0.4.85'), ('dev', 'dev')):
             with self.subTest(channel):
                 set_channel(channel)
                 self.assertEqual(core.ref(), ref)
                 screen = load(installation_yaml({'board': 'guition', 'name': 'hall', 'friendly_name': 'Hall'}))
                 self.assertEqual(screen['packages']['display']['ref'], ref)
-                self.assertEqual(screen['substitutions'].get('GITHUB_REF'), None if ref == 'main' else ref)
+                self.assertEqual(screen['substitutions'].get('GITHUB_REF'), None if ref == core.REF else ref)
         # Without a version the Supervisor gave (or one that is no release number), the stable app stays on main.
         set_channel('main')
         for version in (None, '', 'dev', '0.4', '0.4.85b1'):

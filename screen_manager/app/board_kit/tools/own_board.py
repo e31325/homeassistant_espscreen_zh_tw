@@ -110,7 +110,7 @@ wifi:
   password: !secret wifi_password
   power_save_mode: none
 '''
-REPO = 'https://github.com/MaxGramser/homeassistant_espscreen'
+REPO = 'https://github.com/xangin/homeassistant_espscreen'  # this fork (screen_manager/app/core/release.py)
 
 
 def attempt(folder, out, ref):

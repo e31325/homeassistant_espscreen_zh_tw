@@ -3,7 +3,7 @@ and nothing of the app's own, and ESP-IDF's Python packages at one version each.
 import os
 
 import build_cache
-from core import REPO, our_ref, ref
+from core import UPSTREAM, our_ref, ref
 
 # What a build gets of the container's environment. ESPHome runs the Python of every external component while it
 # builds a screen, a plugin's too, inside this app's container (docs/PLUGINS.md, "Where a plugin's code runs"), so a
@@ -37,7 +37,8 @@ def idf_constraints():
     (the dev app and a build before its release is published have only that one); semicolons between."""
     own = ref()
     releases = ([f'download/{own}'] if our_ref(own) and own.startswith('screens-v') else []) + ['latest/download']
-    return ';'.join(f'{REPO}/releases/{where}/{IDF_CONSTRAINTS}' for where in releases)
+    # The project's releases carry the lists; this fork publishes none of its own.
+    return ';'.join(f'{UPSTREAM}/releases/{where}/{IDF_CONSTRAINTS}' for where in releases)
 
 
 def build_environment(environ):

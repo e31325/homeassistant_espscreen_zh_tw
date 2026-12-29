@@ -19,14 +19,15 @@ import shutil
 import tarfile
 import time
 
-from core import REPO
+from core import UPSTREAM
 
 LOG = logging.getLogger('screen_manager')
 
 TAG = 'build-cache'
 # The release's asset list; ESP_SCREENS_BUILD_CACHE points elsewhere (a local test) or turns this off ('off', which
 # the GitHub job that makes the caches sets: it has to start from an empty one).
-RELEASE = 'https://api.github.com/repos/' + REPO.removeprefix('https://github.com/') + f'/releases/tags/{TAG}'
+# The project's own caches: a fork makes none, and ccache only answers a compile it has the exact inputs for.
+RELEASE = 'https://api.github.com/repos/' + UPSTREAM.removeprefix('https://github.com/') + f'/releases/tags/{TAG}'
 TIME_LIMIT = 300  # seconds for the whole download; past it the build goes on without
 # Recorded per board in the cache folder: which published cache was unpacked, so the same one is not fetched again.
 MARKER = '.esp-screens-build-cache.json'

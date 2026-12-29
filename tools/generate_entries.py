@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import profiles  # noqa: E402
 
 ROOT = profiles.ROOT
-REPO = 'https://github.com/MaxGramser/homeassistant_espscreen'
+REPO = 'https://github.com/xangin/homeassistant_espscreen'  # this fork (screen_manager/app/core/release.py)
 
 
 def components(board):
@@ -53,10 +53,10 @@ def package_entry(board):
 # of that lives here. The screen is two packages: core.yaml, which every board shares, and boards/{file} with this
 # board's hardware and sizes (docs/PROFILES.md). checkout/{board}.yaml builds the same two from a checkout.
 substitutions:
-  # The branch the components and the fonts come from: main, or dev for a screen of the app's dev channel, which
-  # writes GITHUB_REF into the screen's own YAML next to the `ref:` of this package (docs/RELEASING.md, "Testing dev").
-  GITHUB_REF: "main"
-  FONT_DIR: "https://raw.githubusercontent.com/MaxGramser/homeassistant_espscreen/${{GITHUB_REF}}/fonts"
+  # The branch the components and the fonts come from: this fork's zh-hant, the branch its app (core/release.py)
+  # writes as GITHUB_REF into the screen's own YAML next to the `ref:` of this package (docs/RELEASING.md, "Testing dev").
+  GITHUB_REF: "zh-hant"
+  FONT_DIR: "https://raw.githubusercontent.com/xangin/homeassistant_espscreen/${{GITHUB_REF}}/fonts"
 
 packages:
   core: !include core.yaml
@@ -81,8 +81,8 @@ def own_board_entry():
     return f'''# ESP Screens - what a screen on a board of someone's own builds from over GitHub, beside its board file
 # (docs/OWN_BOARDS.md). Written by tools/generate_entries.py; do not edit.
 substitutions:
-  GITHUB_REF: "main"
-  FONT_DIR: "https://raw.githubusercontent.com/MaxGramser/homeassistant_espscreen/${{GITHUB_REF}}/fonts"
+  GITHUB_REF: "zh-hant"
+  FONT_DIR: "https://raw.githubusercontent.com/xangin/homeassistant_espscreen/${{GITHUB_REF}}/fonts"
 
 packages:
   core: !include core.yaml

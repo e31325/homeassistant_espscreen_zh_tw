@@ -4,10 +4,15 @@ import os
 import re
 
 
-REPO = 'https://github.com/MaxGramser/homeassistant_espscreen'
+# This fork (Traditional Chinese, docs/TRANSLATING.md "Chinese"): its screens build from its own `zh-hant` branch, which
+# carries the Chinese fonts, and its quick start takes the prebuilt firmware of its own release `prebuilt`. UPSTREAM is
+# the project it follows, for what only the project publishes (the build caches, ESP-IDF's frozen constraints) and to
+# recognise a screen written by the project's own app, whose `ref:` stays as it is.
+REPO = 'https://github.com/xangin/homeassistant_espscreen'
+UPSTREAM = 'https://github.com/MaxGramser/homeassistant_espscreen'
 
 # The branch a screen's YAML builds its board package from. Which boards there are is boards.json's (BOARD_KEYS).
-REF = 'main'
+REF = 'zh-hant'
 
 # The app's channel (docs/RELEASING.md, "Testing dev"): the branch of this repository the app was added from. The
 # Supervisor names an app `<hash>_<slug>`, the hash being the first eight characters of the sha1 of the repository URL
@@ -16,7 +21,9 @@ REF = 'main'
 # spelling of the URL) has no channel: new screens build from main, existing ones keep the `ref:` they have. Without a
 # Supervisor (Docker, docs/DOCKER.md) SCREEN_CHANNEL names it, which the image GitHub builds from dev carries
 # (.github/workflows/docker.yml); unset, there is none.
-CHANNELS = {'ec8ae0ed': 'main', 'fa6a7b50': 'dev'}
+# The fork's URL (https://github.com/xangin/homeassistant_espscreen) is the channel zh-hant: its screens build from the
+# fork's zh-hant branch, and its quick start reads the manifest zh-hant.json.
+CHANNELS = {'ec8ae0ed': 'main', 'fa6a7b50': 'dev', 'c5d72b79': 'zh-hant'}
 _CHANNEL = None
 
 

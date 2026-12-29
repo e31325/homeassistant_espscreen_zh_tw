@@ -70,6 +70,7 @@ WORK = 'dev'
 RELEASES = 'main'
 CANDIDATE = 'release-candidate'
 REPOSITORY = 'MaxGramser/homeassistant_espscreen'
+FORK = 'xangin/homeassistant_espscreen'  # the zh-hant fork, whose published entries fetch from its own branch
 # ESP-IDF's frozen Python lists (screen_manager/idf/), an asset of every release: a screen's first build downloads its
 # list from there (idf_constraints in screen_manager/app/firmware/environment.py, GitHub #543).
 def IDF_LISTS():
@@ -90,12 +91,13 @@ DEV_MARK = ' (dev)'
 CORE_NUMBER = re.compile(r'^(  SCREEN_FIRMWARE_VERSION:[ \t]*)"[^"\n]*"[ \t]*$', re.M)
 VERSIONS_PY_NUMBER = re.compile(r"^(FIRMWARE_VERSION = )'[^'\n]*'[ \t]*$", re.M)
 BOARD_ID = re.compile(r'^  BOARD_ID:.*\n', re.M)
-# What a published entry (packages/<board>.yaml, packages/bridge.yaml) fetches from main: its components and fonts.
-REF_MAIN = re.compile(r'^(\s+ref:[ \t]*)main[ \t]*$', re.M)
-FONTS_MAIN = re.compile(r'(raw\.githubusercontent\.com/' + re.escape(REPOSITORY) + r'/)main/')
+# What a published entry (packages/<board>.yaml, packages/bridge.yaml) fetches from main (in the zh-hant fork: zh-hant):
+# its components and fonts.
+REF_MAIN = re.compile(r'^(\s+ref:[ \t]*)(?:main|zh-hant)[ \t]*$', re.M)
+FONTS_MAIN = re.compile(r'(raw\.githubusercontent\.com/(?:' + re.escape(REPOSITORY) + '|' + re.escape(FORK) + r')/)(?:main|zh-hant)/')
 # The branch a published entry fetches its components and fonts from (packages/<key>.yaml, GITHUB_REF): main unless the
 # screen's own YAML says otherwise, as the dev channel's does.
-GITHUB_REF_MAIN = re.compile(r'^(\s+GITHUB_REF:[ \t]*)"main"[ \t]*$', re.M)
+GITHUB_REF_MAIN = re.compile(r'^(\s+GITHUB_REF:[ \t]*)"(?:main|zh-hant)"[ \t]*$', re.M)
 
 
 class Refusal(Exception):

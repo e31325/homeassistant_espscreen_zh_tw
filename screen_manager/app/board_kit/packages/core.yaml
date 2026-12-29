@@ -41,8 +41,11 @@ substitutions:
   # above (_HAN: the interface, punctuation, justfont's jf7000 and Home Assistant's names; _COMMON: the interface and
   # punctuation, 3500 common characters and the names), drawn_text.SCRIPT_GLYPHS['han'] in the app,
   # and the cut font fonts/NotoSansTC-Medium-han.otf. Any other screen's Chinese fonts hold one glyph (U+3000).
-  HAN_GLYPHS: '${ SCRIPT_GLYPHS_HAN if LANGUAGE.split("-")[0] in ["zh"] else "" }'
-  HAN_GLYPHS_COMMON: '${ SCRIPT_GLYPHS_HAN_COMMON if LANGUAGE.split("-")[0] in ["zh"] else "" }'
+  # HAN_ALWAYS "1" carries them whatever LANGUAGE says: the prebuilt firmware (tools/prebuilt.py), whose passport picks
+  # the language at the start, so a quick-start screen in Chinese has its characters too.
+  HAN_ALWAYS: "0"
+  HAN_GLYPHS: '${ SCRIPT_GLYPHS_HAN if LANGUAGE.split("-")[0] in ["zh"] or HAN_ALWAYS == "1" else "" }'
+  HAN_GLYPHS_COMMON: '${ SCRIPT_GLYPHS_HAN_COMMON if LANGUAGE.split("-")[0] in ["zh"] or HAN_ALWAYS == "1" else "" }'
   # Which list each takes, and its size; a board may change them. On a Guition 4848S040 every character at 18 px and the
   # common ones at 27 px are about 2.6 MB; every character at 27 px too would leave the app partition 5 % free.
   HAN_SMALL: "${HAN_GLYPHS}"

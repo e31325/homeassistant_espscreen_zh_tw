@@ -68,8 +68,17 @@ class HanLetters(unittest.TestCase):
         expression = re.search(r"(?m)^  HAN_GLYPHS: '(.*)'$", CORE).group(1)
         for language, carried in (('en', ''), ('ru', ''), ('zh-Hant', 'X'), ('zh-Hans', 'X')):
             with self.subTest(language=language):
-                self.assertEqual(profiles.resolve(expression, {'LANGUAGE': language, 'SCRIPT_GLYPHS_HAN': 'X'}),
-                                 carried)
+                self.assertEqual(profiles.resolve(expression, {'LANGUAGE': language, 'SCRIPT_GLYPHS_HAN': 'X',
+                                                               'HAN_ALWAYS': '0'}), carried)
+
+    def test_the_prebuilt_firmware_carries_them_for_every_language(self):
+        # One quick-start firmware serves every language (tools/prebuilt.py sets HAN_ALWAYS), so a screen in
+        # English still draws the Chinese of a device's name.
+        expression = re.search(r"(?m)^  HAN_GLYPHS: '(.*)'$", CORE).group(1)
+        self.assertEqual(profiles.resolve(expression, {'LANGUAGE': 'en', 'SCRIPT_GLYPHS_HAN': 'X',
+                                                       'HAN_ALWAYS': '1'}), 'X')
+        self.assertIn('  HAN_ALWAYS: "0"\n', CORE)
+        self.assertIn('HAN_ALWAYS: "1"', (ROOT / 'tools/prebuilt.py').read_text(encoding='utf-8'))
 
     def test_a_chinese_screen_keeps_the_chinese_of_a_name(self):
         import header_bar
