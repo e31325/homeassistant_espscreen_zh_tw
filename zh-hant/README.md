@@ -161,3 +161,16 @@ add-on 多了一個選填設定 `prebuilt_source`（留空照舊讀 GitHub；環
    `https://github.com/xangin/homeassistant_espscreen`（照抄，不加 `#分支`、不加 `.git`，否則雜湊不同，App 會當作沒有頻道）。
 3. 安裝「Tessera（正體中文 fork，xangin）」的 Tessera Screen Manager。原本裝上游版的螢幕不受影響。
 4. 在 App 介面選正體中文，新增螢幕時選 quick start。
+
+## 發佈通用固定韌體（螢幕上選 Wi-Fi 的那一版）
+
+```bash
+.venv-esphome-2026.11.1/bin/python zh-hant/glass_release.py 261230.1 --notes "這版改了什麼"
+```
+
+- 版號 `YYMMDD.N`，螢幕以「Screen build」感測器回報，附加元件比它判斷要不要更新。
+- 產出在 `local-test/glass/`：整片 `tessera-zh-hant-guition-esp32-s3-4848s040-fixed.bin`、Wi-Fi 更新用 `*.ota.bin`、版本資訊 `guition.json`。
+- `--local /Volumes/config/www/tessera-prebuilt/glass`：先放到 HA 區網測（附加元件選項 `prebuilt_source` 指到
+  `http://homeassistant:8123/local/tessera-prebuilt`）。
+- `--publish`：上傳到 GitHub release `glass`（同名檔覆蓋，`guition.json` 最後上傳），附加元件預設從這裡讀。
+

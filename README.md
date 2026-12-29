@@ -28,7 +28,7 @@ fork，由 xangin 維護，不是原作者的官方版本。原專案由一個�
 
 ### 2. 配對步驟大幅簡化：燒一個 bin 檔就好
 
-原版要先在附加元件裡選板子、填名稱和 Wi-Fi、編譯或下載專屬韌體，再插線燒錄。這個 fork 改成**所有螢幕共用同一個韌體檔**：
+原版要先在附加元件裡選板子、填名稱和 Wi-Fi、編譯或下載專屬韌體，再插線燒錄。這個 fork 改成**同型號的螢幕共用同一個韌體檔**（目前只有 Guition ESP32-S3-4848S040）：
 
 - **不用預先寫入 Wi-Fi**：螢幕開機後自己列出附近的網路，點選後用螢幕上的鍵盤輸入密碼。
 - **不開熱點**，不用拿手機去連熱點設定。
@@ -37,6 +37,12 @@ fork，由 xangin 維護，不是原作者的官方版本。原專案由一個�
   附加元件會自動產生加密金鑰給螢幕、加進 Home Assistant，並允許它執行動作。
 - **預設亮度 80%**，不會太刺眼。
 - 已存的 Wi-Fi 如果連續斷線 45 秒（例如換了路由器或改了密碼），螢幕會再次出現選網路的畫面。
+
+### 3. 透過 Wi-Fi 一鍵更新
+
+- 螢幕加入附加元件後，有新版韌體時，編輯器裡螢幕名稱旁會出現「更新韌體」按鈕，按一下就透過 Wi-Fi 更新。
+- Wi-Fi、金鑰、版面全部保留，不用接線、不用重新設定。
+- 只有加入它的附加元件能更新這台螢幕（用加入時給的金鑰），別人拿到 bin 檔也無法更新你的螢幕。
 
 > 目前通用韌體只提供 **Guition ESP32-S3-4848S040（4 吋，480×480）**。其他螢幕仍可用附加元件裡原本的精靈安裝。
 
@@ -52,8 +58,9 @@ fork，由 xangin 維護，不是原作者的官方版本。原專案由一個�
 
 ### 第 2 步：下載韌體
 
-到 [Releases](https://github.com/xangin/homeassistant_espscreen/releases) 下載最新的
-`tessera-zh-hant-guition-fixed.bin`。每台螢幕都用同一個檔案，不需要任何編輯。
+到 [Releases → glass](https://github.com/xangin/homeassistant_espscreen/releases/tag/glass) 下載最新的
+`tessera-zh-hant-guition-esp32-s3-4848s040-fixed.bin`。這個檔案只適用 **Guition ESP32-S3-4848S040（4 吋 480×480）**；
+同型號的每台螢幕都用同一個檔案，不需要任何編輯。其他型號請用附加元件的「新增螢幕」照原版流程燒錄。
 
 ### 第 3 步：燒錄到螢幕
 
@@ -61,7 +68,7 @@ fork，由 xangin 維護，不是原作者的官方版本。原專案由一個�
 
 - **用瀏覽器（最簡單）**：以 Chrome 或 Edge 開啟 [ESPHome Web](https://web.esphome.io)，按「CONNECT」選螢幕的序列埠，
   再按「INSTALL」，選剛下載的 `.bin` 檔，等它寫完。
-- **用指令**：`esptool --chip esp32s3 write-flash 0x0 tessera-zh-hant-guition-fixed.bin`
+- **用指令**：`esptool --chip esp32s3 write-flash 0x0 tessera-zh-hant-guition-esp32-s3-4848s040-fixed.bin`
 
 ### 第 4 步：在螢幕上選 Wi-Fi
 
@@ -82,6 +89,13 @@ fork，由 xangin 維護，不是原作者的官方版本。原專案由一個�
 ### 第 6 步：把家拖到螢幕上
 
 燈、音樂、暖氣：把磚塊拖到頁面上，就會出現在螢幕上。不用 YAML、不用 MQTT、不用權杖。
+
+### 日後更新
+
+- **已加入的螢幕**：在編輯器打開螢幕，名稱旁出現「更新韌體」時按下去，透過 Wi-Fi 更新，設定全部保留。
+- **要用 USB 重燒時**：用 `esptool` 燒會保留 Wi-Fi 與配對；用 ESPHome Web 的「INSTALL」會先清空整片記憶體，
+  之後要重新選 Wi-Fi、重新加入。
+- 2026-12-29 以前燒的第一版還沒有 Wi-Fi 更新功能，需要再用 USB（esptool）燒一次新版，之後就都能從 Wi-Fi 更新。
 
 <p align="center">
   <img src="docs/images/show-editor.jpg" width="100%" alt="Home Assistant 裡的 Tessera 編輯器：家庭螢幕的各頁並排，第一頁是五個圓環的控制台，下面是家中所有東西的資料庫">

@@ -213,8 +213,9 @@ class DocsNames(unittest.TestCase):
         # zh-hant fork: README.md is in Traditional Chinese.
         said = (('README.md', r'使用自己的 \*\*ESPHome (\S+?)\*\*'),
                 ('README.md', r'Device Builder 以 ESPHome \d+\.\d+（(\S+) 或之後'),
-                ('screen_manager/DOCS.md', r'builds every screen with its own ESPHome \*\*(\S+?)\*\*'),
-                ('screen_manager/DOCS.md', r'Use ESPHome (\S+) too'),
+                # zh-hant fork: screen_manager/DOCS.md is in Traditional Chinese too.
+                ('screen_manager/DOCS.md', r'用自帶的 ESPHome \*\*(\S+?)\*\* 編譯每台螢幕'),
+                ('screen_manager/DOCS.md', r'也請用 (\S+?) 或之後的'),
                 ('docs/UPDATING_4MB_SCREENS.md', r'ESPHome\s+\d+\.\d+ \((\S+) or a later'),
                 ('docs/EASY_SETUP.md', r'includes the tested ESPHome (\S+) CLI'),
                 ('docs/TROUBLESHOOTING.md', r"the app's (\d[\d.]+\d) needs"))

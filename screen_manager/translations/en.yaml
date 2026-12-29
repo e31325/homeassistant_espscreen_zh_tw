@@ -1,0 +1,9 @@
+# The options on the app's Configuration page in Home Assistant (the Supervisor reads this file; the app's own texts are *.json).
+configuration:
+  prebuilt_source:
+    name: Local firmware source (testing)
+    description: >-
+      Leave empty. Only for a test on the local network before anything is on GitHub, such as
+      http://homeassistant:8123/local/tessera-prebuilt; updates of the fixed firmware read its glass folder.
+network:
+  8098/tcp: Camera images and album covers for the screens

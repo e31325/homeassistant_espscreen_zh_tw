@@ -1,72 +1,53 @@
-# Installation and everyday use
+# 安裝與日常使用
 
-## LOOKING FOR FUNDING
+這是 Tessera（原名 ESP Screens）的正體中文 fork。原版手冊在 [Tessera 官網](https://tessera-maxgramser.on-forge.com/docs/)（英文），
+支援的螢幕見 [這裡](https://tessera-maxgramser.on-forge.com/screens)。
 
-I have a day job that pays the bills, and it comes first. Tessera keeps getting bigger, and I simply don't have the time it needs. To keep it alive, I need funding: so I can give it the time it deserves, or hire someone to help. If you can help, [send me an email](mailto:maxgramser@gmail.com?subject=Funding%20for%20Tessera).
+## 最快的方式：Guition ESP32-S3-4848S040（4 吋 480×480）
 
-Max, maker of Tessera
+這個型號有固定韌體，同型號每台都燒同一個檔案，不用事先編輯：
 
-Tessera is the new name for ESP Screens; the app and your screens are the same. The [quick start](https://tessera-maxgramser.on-forge.com/docs/quick-start) and [the manual](https://tessera-maxgramser.on-forge.com/docs/) are on the Tessera website, with [the screens that work](https://tessera-maxgramser.on-forge.com/screens).
+1. 到 [Releases → glass](https://github.com/xangin/homeassistant_espscreen/releases/tag/glass) 下載
+   `tessera-zh-hant-guition-esp32-s3-4848s040-fixed.bin`。**只適用這個型號**，其他型號請看下一節。
+2. 螢幕用 USB 接電腦，以 [ESPHome Web](https://web.esphome.io) 或 `esptool` 燒進去。
+3. 螢幕開機後會列出附近的 Wi-Fi，點選並用螢幕鍵盤輸入密碼。
+4. 在 Tessera 側邊欄按 **新增螢幕**，上方「網路上的螢幕」會自動找到它並帶出型號，按 **加入**。
+5. 螢幕出現在側邊欄後，就可以開始拖拉磚塊。
 
-Looking for e-ink? Tessera is for colour LCD touch screens. [Tesserae (tesserae.ink)](https://tesserae.ink) is a separate open-source project with a similar name, for calm dashboards on e-ink panels.
+**更新韌體**：有新版時，編輯器裡螢幕名稱旁會出現 **更新韌體**，按下去透過 Wi-Fi 更新，Wi-Fi、金鑰、版面全部保留。
+只有加入這台螢幕的附加元件能更新它。
 
-Open **New screen** in the sidebar to install a screen: connect it via USB to the
-Home Assistant machine, choose the board, name and USB port, then click **Install**.
-The profile with unique keys goes into the ESPHome folder of the HA configuration,
-any missing Wi-Fi goes into `secrets.yaml` (existing secrets are left untouched), and the
-build and flash run in the same window. Once the screen is on your Wi-Fi, Tessera adds it to Home Assistant
-and lets it perform actions, with nothing to do in Home Assistant. A screen built elsewhere, whose YAML isn't in Home
-Assistant's ESPHome folder, is added by hand under **Settings → Devices & services** (docs/EASY_SETUP.md, "Adding a
-screen by hand"). Is the Home Assistant machine out of reach of the screen, such as a server or a
-virtual machine? Plug it into your own computer and choose **This computer** under **Install via**:
-Tessera builds the firmware and the page puts it on the screen, in Chrome or Edge with Home
-Assistant opened over https. Or choose **Download** and put it on the screen with
-[ESPHome Web](https://web.esphome.io). Each screen has its own profile. **Firmware & USB** in the sidebar is
-for existing profiles: check, build or reinstall via USB, the IP address (OTA), this computer
-or Download. Existing ESPHome profiles in the HA config folder are
-found automatically.
+## 其他型號：新增螢幕精靈
 
-**Which ESPHome.** Tessera builds every screen with its own ESPHome **2026.11.1**, the version the screens are tested
-with: updating Home Assistant or the ESPHome app doesn't change it. Building a screen outside Tessera, in the ESPHome
-Device Builder or with your own ESPHome? Use ESPHome 2026.11.1 too, or a later 2026.11 release: a screen refuses other
-versions before it builds. **Settings → Builds** says the same.
+在側邊欄打開 **新增螢幕**：用 USB 把螢幕接到 Home Assistant 主機，選擇板子、名稱與 USB 埠，按 **安裝**。
+附加元件會把含專屬金鑰的設定檔放進 HA 設定裡的 ESPHome 資料夾，缺少的 Wi-Fi 寫進 `secrets.yaml`（既有的不會動），
+並在同一個視窗編譯與燒錄。螢幕連上 Wi-Fi 後，Tessera 會自動把它加入 Home Assistant 並允許它執行動作。
 
-**Alerts** in the sidebar is the cheatsheet, with a form to try an alert
-(an alert on one screen, or on every screen with the `esp_screens_show_alert` event). Its **One screen** part
-lists what to fill in after `screen:` for each screen, for an alert with a camera picture on one screen.
-**Settings** in the sidebar has the nightly firmware updates (the Update badge of a screen lists what's new, a
-running update shows its progress) and **Claude**: install the Tessera skill for Claude Code in Home Assistant, or
-download it for claude.ai, and ask Claude for the alert automation. **Drawing the tiles** there has two
-switches. *Draw tiles ahead* (on) has Home Assistant draw your library and pages while nobody uses the editor, so they are
-there at once when you open it, also after an update. *Let Home Assistant draw them* is for a slow tablet, in that browser
-only; a browser that cannot draw the tiles, such as an older iPad, gets that by itself. The first time either is needed,
-Home Assistant downloads about 31 MB from nodejs.org. On the app's own Info page in Home Assistant, turn
-on **Watchdog**: Home Assistant then starts Tessera again if it ever stops or stops answering.
+- 在別處編譯、YAML 不在 HA ESPHome 資料夾的螢幕，請到 **設定 → 裝置與服務** 手動加入。
+- HA 主機碰不到螢幕（伺服器或虛擬機）？把螢幕插在自己的電腦，**安裝方式** 選 **這台電腦**：Tessera 編譯韌體，
+  網頁直接燒進螢幕（需要 Chrome 或 Edge，並以 https 開啟 Home Assistant）。或選 **下載**，再用 ESPHome Web 燒錄。
+- 側邊欄的 **韌體與 USB** 管理既有設定檔：檢查、編譯、透過 USB／IP（OTA）／這台電腦／下載重新安裝。
+  HA 設定資料夾裡既有的 ESPHome 設定檔會自動被找到。
 
-Tap the bar at the top of any page in the mockup to set the **Top bar** of a screen: the name on the left, up
-to six items on the right (time, analog clock, date, or an entity with an icon, such as
-temperature, a door, the alarm, or "last changed"). Drag to reorder, tap
-to configure; firmware 0.2.32 or newer renders them. Firmware 0.38.0 adds two items the screen reads itself: its
-Wi-Fi signal and a warning that appears while Home Assistant or Tessera is away.
+**ESPHome 版本**：Tessera 用自帶的 ESPHome **2026.11.1** 編譯每台螢幕，更新 Home Assistant 或 ESPHome 附加元件都不影響它。
+若要在 Tessera 以外（ESPHome Device Builder 或自己的 ESPHome）編譯，也請用 2026.11.1 或之後的 2026.11 版。
 
-Once a screen shows up in the sidebar, choose its tiles in Tessera.
-Tap a tile and its settings open in a drawer on the right, with the mockup still in view: click behavior, larger values, mini-sliders, a wider tile or one over the whole page, backgrounds.
-The mockup shows what Home Assistant reports right now: values, On or Off, positions, the song that plays. **Identify** in the ··· menu blinks a screen so you know which one it is; the same menu copies the layout of another screen, or exports and imports one as JSON. ⌘K searches screens, entities and actions.
-**Screen settings**, the tab next to Layout, has brightness, Dark mode and standby, the night hours, and the
-clock, back to page 1, swiping, the page buttons and the rotation. **Read current data** in the ··· menu of a screen helps with
-missing attributes or an offline screen. A new card needs new firmware on the screen: press **Update** on it.
-The ··· menu of a screen also has **Override YAML** for a persistent, hardware-specific
-`<screen>.local.yaml` file. It is loaded after the shared package and does not
-replace the managed name, credentials, Wi-Fi, OTA or package connection.
+## 日常使用
 
-The screen carries the same settings itself (firmware 0.2.44 or newer): hold the top bar for
-about a second and a half, or put the built-in **Settings** card on a page. What is changed
-there appears here within a second, and the other way around.
+- **警報**（側邊欄）：速查表與試發表單，可以發到單一螢幕或所有螢幕（`esp_screens_show_alert` 事件）。
+- **設定**（側邊欄）：夜間自動更新韌體、Claude 技能、磚塊繪製方式等。建議在附加元件的「資訊」頁打開 **Watchdog**，
+  Tessera 停止或沒回應時 Home Assistant 會自動重新啟動它。
+- **頂端列**：點模擬畫面任一頁頂端的列來設定，左邊是名稱，右邊最多六個項目（時間、類比時鐘、日期、實體與圖示等）。
+- **磚塊**：點一下磚塊，右側抽屜打開它的設定（點擊行為、較大的數值、迷你滑桿、加寬或整頁、背景）。
+  模擬畫面顯示 Home Assistant 目前的狀態。
+- **··· 選單**：**識別** 讓螢幕閃爍、複製其他螢幕的版面、匯出／匯入版面 JSON、讀取目前資料、**覆寫 YAML**
+  （硬體專屬的 `<螢幕>.local.yaml`，在共用套件之後載入）。⌘K 可以搜尋螢幕、實體與動作。
+- **螢幕設定**（「版面」旁的分頁）：亮度、深色模式、待機、夜間時段、時鐘、回到第 1 頁、滑動、頁面按鈕、旋轉。
+  螢幕本身也能改：長按頂端列約 1.5 秒，或在頁面放內建的 **設定** 卡片，兩邊一秒內同步。
+- **喚醒／睡眠／動作感應按鈕**：每台螢幕在 Home Assistant 都有 **Wake**、**Sleep**、**Motion** 按鈕，可在自動化用
+  `button.press` 觸發。Motion 和 Wake 一樣會點亮螢幕，但有人剛手動讓它待機時，會等一分鐘沒操作才再點亮。
 
-In Home Assistant every screen also has a **Wake** and a **Sleep** button (firmware 0.2.45 or
-newer). Press them from an automation with `button.press`: Wake lights the screen up and restarts the
-standby time, Sleep puts the screen in standby right away, also with Auto standby off. Wake is not a
-touch, so an open card or a later page still goes back to page 1 on time (firmware 0.2.56 or newer).
-An automation that runs on motion presses **Motion** instead (firmware 0.64.0 or newer): it wakes the
-same way, but right after someone sent the screen to standby by hand it waits until a minute passed
-without a press, so walking away does not light the screen again.
+## 支持原作者
+
+Tessera 的原作者 Max 是利用工作之餘開發這個專案。如果你喜歡它，歡迎
+[每月贊助](https://buymeacoffee.com/f5j9jnkmhpv/membership) 或 [請他喝杯咖啡](https://buymeacoffee.com/f5j9jnkmhpv)。

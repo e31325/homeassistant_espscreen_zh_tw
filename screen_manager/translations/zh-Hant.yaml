@@ -1,0 +1,9 @@
+# Home Assistant 附加元件「設定」頁的選項說明（Supervisor 讀這個檔；附加元件自己的文字在 *.json）。
+configuration:
+  prebuilt_source:
+    name: 本機韌體來源（測試用）
+    description: >-
+      留空即可。只有在區網先測試、還沒上傳 GitHub 時才填，例如
+      http://homeassistant:8123/local/tessera-prebuilt；固定韌體的更新會讀它底下的 glass 資料夾。
+network:
+  8098/tcp: 給螢幕讀取的攝影機畫面與專輯封面
