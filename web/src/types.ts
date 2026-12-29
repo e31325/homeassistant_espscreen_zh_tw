@@ -374,6 +374,8 @@ export type PluginAsk = {
 export type Screen = {
   // name: the editor's own name when one is set (app 0.4.2); ha_name: what Home Assistant calls the screen.
   id: string; name: string; ha_name?: string; online: boolean; area?: string; firmware?: string; board?: string;
+  // zh-hant fork: the build of the fixed firmware ("Screen build"), such as 261229.2; shown after `firmware`.
+  build?: string;
   virtual?: boolean;
   layout: Layout; update?: UpdateInfo; settings?: SettingsView; delivery?: string; status?: string;
   screensaver?: ScreensaverView;

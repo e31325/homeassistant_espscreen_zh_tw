@@ -267,7 +267,7 @@ const lastLog = () => {
           <dl class="facts">
             <template v-if="screen.area"><dt>{{ t("editor.sidebar.details.room") }}</dt><dd>{{ screen.area }}</dd></template>
             <dt>{{ t("editor.sidebar.details.firmware") }}</dt>
-            <dd>{{ screen.firmware || t("editor.common.unknown") }}<template v-if="scr.updateState(screen)?.kind === 'available' && !languageOnly(screen)"> → {{ screen.update?.target }}</template></dd>
+            <dd>{{ screen.firmware || t("editor.common.unknown") }}<template v-if="screen.build"> ({{ screen.build }})</template><template v-if="scr.updateState(screen)?.kind === 'available' && !languageOnly(screen)"> → {{ screen.update?.target }}</template></dd>
             <template v-if="boardName(screen)"><dt>{{ t("editor.sidebar.details.board") }}</dt><dd>{{ boardName(screen) }}</dd></template>
           </dl>
           <!-- A screen with 4 MB of flash on ESPHome's partition table (app 0.4.82): update it here, which moves the table. -->

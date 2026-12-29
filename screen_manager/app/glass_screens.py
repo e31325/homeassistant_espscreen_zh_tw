@@ -275,7 +275,7 @@ class GlassUpdates:
             node = screen.get('node')
             if not node or not NODE.fullmatch(node) or not self.glass.key_of(node):
                 continue
-            build = self.build_of(screen, registry, states)
+            build = screen.get('build') or self.build_of(screen, registry, states)
             current = build_tuple(build)
             out.append({'node': node, 'id': screen.get('id'), 'name': screen.get('name'), 'online': bool(screen.get('online', True)),
                         'build': build, 'due': bool(newest and (current is None or current < newest)),

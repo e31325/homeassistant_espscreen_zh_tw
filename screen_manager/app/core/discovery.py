@@ -7,7 +7,7 @@ import tile_icons
 from i18n import english, t
 from core.moments import epoch
 from core.screens import (FEATURES_TEXT, NAME_DEVICE_NAME, NAME_GUITION_TYPE, NAME_IP_ADDRESS, NAME_SCREEN_BOARD,
-                          NAME_SCREEN_CHIP, NAME_SCREEN_FEATURES, NAME_SCREEN_FIRMWARE, NAME_SCREEN_FLASH,
+                          NAME_SCREEN_BUILD, NAME_SCREEN_CHIP, NAME_SCREEN_FEATURES, NAME_SCREEN_FIRMWARE, NAME_SCREEN_FLASH,
                           NAME_SCREEN_LANGUAGE, NAME_SCREEN_LAYOUT, NAME_TILE_SETTINGS, parse_shape,
                           SCREEN_ENTITY_NAMES, SHAPE_TEXT, SHAPES)
 from core.tiles import entity_id
@@ -102,6 +102,8 @@ def discover_screens(registry, states, devices, areas):
     flash = diagnostic(NAME_SCREEN_FLASH, r'[a-z][a-z_]{0,15}')
     chips = diagnostic(NAME_SCREEN_CHIP, r'ESP32(-[A-Z0-9]+)? v\d{1,2}\.\d{1,2}')
     addresses = diagnostic(NAME_IP_ADDRESS, r'\d{1,3}(\.\d{1,3}){3}')
+    # zh-hant fork: the build of the fixed firmware ("Screen build", tools/prebuilt.py TESSERA_BUILD), such as 261229.2.
+    builds = diagnostic(NAME_SCREEN_BUILD, r'[0-9]{6}\.[0-9]{1,3}')
     languages = diagnostic(NAME_SCREEN_LANGUAGE, r'[a-z]{2,3}(-[A-Za-z0-9]{2,8})?')
     # Firmware from before the languages (0.2.75 and older) has no such sensor: it speaks English, with fewer letters.
     speaks = {item.get('device_id') for item in registry
@@ -141,6 +143,7 @@ def discover_screens(registry, states, devices, areas):
                         'flash': flash.get(item.get('device_id')),
                         'chip': chips.get(item.get('device_id')),
                         'node': nodes.get(item.get('device_id')), 'ip': addresses.get(item.get('device_id')),
+                        'build': builds.get(item.get('device_id')),
                         'language': languages.get(item.get('device_id')),
                         'language_sensor': item.get('device_id') in speaks,
                         'device': device.get('name') or '',

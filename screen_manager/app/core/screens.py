@@ -41,9 +41,11 @@ NAME_SCREEN_FLASH = ('Screen flash',)
 # The chip and its silicon revision (firmware after 0.63.0), "ESP32-P4 v3.2": every build of the screen is made for that
 # revision (chip_revision.py, docs/CHIP_REVISIONS.md). Older firmware says nothing.
 NAME_SCREEN_CHIP = ('Screen chip',)
+# zh-hant fork: the build of the fixed firmware, such as 261229.2 (tools/prebuilt.py TESSERA_BUILD, glass_screens.py).
+NAME_SCREEN_BUILD = ('Screen build',)
 SCREEN_ENTITY_NAMES = frozenset(NAME_TILE_SETTINGS + NAME_SCREEN_FIRMWARE + NAME_GUITION_TYPE + NAME_DEVICE_NAME + NAME_IP_ADDRESS
                                 + NAME_SCREEN_LANGUAGE + NAME_SCREEN_LAYOUT + NAME_SCREEN_BOARD + NAME_SCREEN_FEATURES
-                                + NAME_SCREEN_FLASH + NAME_SCREEN_CHIP)
+                                + NAME_SCREEN_FLASH + NAME_SCREEN_CHIP + NAME_SCREEN_BUILD)
 
 
 # What a board looks like: the glass it draws on and the cells of one page, for each way the board can hang. These

@@ -17,6 +17,9 @@
 ############################################################
 substitutions:
   SCREEN_FIRMWARE_VERSION: "0.83.0"
+  # zh-hant fork: shown after the version on the screen's Settings card, such as " (261229.2)" for the fixed firmware
+  # (tools/prebuilt.py TESSERA_BUILD). Display only: "Screen firmware" and the project version stay x.y.z.
+  SCREEN_BUILD_SHOWN: ""
   DASHBOARD_INBOX_INTERNAL: "false"
   CALIBRATION_ON_BOOT: "false"                     # a bench build: start on the touch test page
   ROOM_NAME: ""                                    # top left until ESP Screens sends the screen name
@@ -582,7 +585,7 @@ esphome:
           settings_screen::report = [](const char *key, int32_t value) { runtime_tiles::setting_event(key, value); };
           settings_screen::name_text = []() { return esphome::App.get_friendly_name().str(); };
           settings_screen::address_text = []() { return id(wifi_ip).state.empty() ? std::string(screen_text::tr(screen_text::txt::status_no_network)) : id(wifi_ip).state; };
-          settings_screen::firmware_text = []() { return std::string("${SCREEN_FIRMWARE_VERSION}"); };
+          settings_screen::firmware_text = []() { return std::string("${SCREEN_FIRMWARE_VERSION}${SCREEN_BUILD_SHOWN}"); };
           settings_screen::link_text = []() {
             return std::string(screen_text::tr(esphome::api_is_connected() ? screen_text::txt::settings_connected : screen_text::txt::settings_not_connected));
           };

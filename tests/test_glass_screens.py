@@ -238,5 +238,18 @@ class Download(unittest.TestCase):
             self.fetch(os.urandom(64 * 1024), lambda data: '0' * 64)
 
 
+
+class BuildInDiscovery(unittest.TestCase):
+    def test_a_screen_says_its_build_beside_its_firmware(self):
+        from core.discovery import discover_screens
+        from core.screens import SCREEN_ENTITY_NAMES
+        self.assertIn('Screen build', SCREEN_ENTITY_NAMES, 'the screens cache reads it, so a new build shows at once')
+        registry = [{'entity_id': 'text.hall_tile_settings', 'platform': 'esphome', 'original_name': 'Tile settings', 'device_id': 'd1'},
+                    {'entity_id': 'text_sensor.hall_screen_build', 'platform': 'esphome', 'original_name': 'Screen build', 'device_id': 'd1'}]
+        for state, build in (('261229.2', '261229.2'), ('unavailable', None), ('0.83.0', None)):
+            screen, = discover_screens(registry, {'text_sensor.hall_screen_build': {'state': state}}, [{'id': 'd1', 'name': 'Hall'}], [])
+            self.assertEqual(screen['build'], build, state)
+
+
 if __name__ == '__main__':
     unittest.main()

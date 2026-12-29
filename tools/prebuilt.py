@@ -117,6 +117,7 @@ def profile(variant, branch):
     if build_id:
         if not re.fullmatch(r'[0-9]{6}\.[0-9]{1,3}', build_id):
             sys.exit(f'TESSERA_BUILD {build_id!r} is not YYMMDD.N')
+        text = text.replace('substitutions:\n', f'substitutions:\n  SCREEN_BUILD_SHOWN: " ({build_id})"\n', 1)
         text = text.replace('\npackages:\n', '\npackages:\n  glass_build:\n    text_sensor:\n      - platform: template\n'
                             '        name: "Screen build"\n        entity_category: diagnostic\n        update_interval: 1h\n'
                             f'        lambda: \'return {{"{build_id}"}};\'\n', 1)
