@@ -72,6 +72,7 @@ export const dateText = (now = new Date(), locale = "en") => t("screen.date.top_
   weekday: t(`screen.date.weekdays_short.${now.getDay()}`, {}, { locale }),
   weekday_min: t(`screen.date.weekdays_min.${now.getDay()}`, {}, { locale }),
   day: now.getDate(),
+  m: now.getMonth() + 1,
   month: t(`screen.date.months_short.${now.getMonth()}`, {}, { locale }),
 }, { locale });
 // Same thresholds as header_bar::ago_text() in the firmware, and the same words.

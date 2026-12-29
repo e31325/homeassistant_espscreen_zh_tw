@@ -172,7 +172,9 @@ def numeric(value):
 
 def short_date(moment):
     """"15 Sep", in the screens' language and in its order of day and month (app 0.2.90)."""
-    return screen_t('screen.date.day_month', day=moment.day, month=screen_t(f'screen.date.months_short.{moment.month - 1}'))
+    text = screen_t('screen.date.day_month', day=moment.day, month=screen_t(f'screen.date.months_short.{moment.month - 1}'))
+    # zh-hant fork: a language may write the month as a number ("12/29"), the {m} its pattern may have.
+    return text.replace('{m}', str(moment.month))
 
 def value(entity, state, entry=None, units=None, tz=None, words=None):
     """(text, unix time) an entity shows as its state; exactly one of them is set. `words` are Home Assistant's

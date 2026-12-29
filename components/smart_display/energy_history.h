@@ -220,7 +220,7 @@ inline std::string month_name(int month) { return screen_text::tr(screen_text::t
 inline std::string month_short(int month) { return screen_text::tr(screen_text::txt::date_months_short + (month - 1)); }
 inline std::string day_month(const Date &d) {
   using namespace screen_text;
-  return fill(fill(txt::date_day_month, "day", d.day), "month", month_short(d.month));
+  return fill(fill(fill(txt::date_day_month, "day", d.day), "m", std::to_string(d.month)), "month", month_short(d.month));
 }
 
 // The period's word above its number: Today, Yesterday, This week, a day, a week, a month or a year further back.
@@ -231,7 +231,10 @@ inline std::string period_label(const Data &d) {
     case DAY:
       if (d.back == 0) return tr(txt::energy_history_today);
       if (d.back == 1) return tr(txt::energy_history_yesterday);
-      return fill(fill(fill(txt::date_full, "weekday", weekday_short(first.weekday)), "day", std::to_string(first.day)),
+      return fill(fill(fill(fill(fill(txt::date_full, "weekday", weekday_short(first.weekday)), "weekday_short",
+                                  weekday_short(first.weekday)),
+                             "m", std::to_string(first.month)),
+                        "day", std::to_string(first.day)),
                   "month", month_short(first.month));
     case WEEK: {
       if (d.back == 0) return tr(txt::energy_history_this_week);

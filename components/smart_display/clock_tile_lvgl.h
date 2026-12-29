@@ -36,8 +36,9 @@ inline std::string am_pm(const esphome::ESPTime &now) {
 
 // "13 Sep", in the language's own order.
 inline std::string day_month(const esphome::ESPTime &now) {
-  return fill(fill(txt::date_day_month, "day", now.is_valid() ? std::to_string(now.day_of_month) : "--"), "month",
-              month_short(now));
+  return fill(fill(fill(txt::date_day_month, "day", now.is_valid() ? std::to_string(now.day_of_month) : "--"), "m",
+                   now.is_valid() ? std::to_string(now.month) : "--"),
+              "month", month_short(now));
 }
 
 // ---- Digits, placed by what is seen of them

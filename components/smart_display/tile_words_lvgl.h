@@ -122,7 +122,8 @@ inline std::string last_run_text(uint32_t epoch, bool compact) {
   if (now.is_valid() && now.year == when.year && now.day_of_year == when.day_of_year + 1)
     return fill(compact ? txt::script_yesterday_time_short : txt::script_yesterday_time, "time", clock);
   std::string date =
-      fill(fill(txt::date_day_month, "day", std::to_string(when.day_of_month)), "month", month_short(when));
+      fill(fill(fill(txt::date_day_month, "day", std::to_string(when.day_of_month)), "m", std::to_string(when.month)),
+           "month", month_short(when));
   return fill(txt::script_last_date, "date", date);
 }
 
@@ -171,6 +172,8 @@ inline std::string month_short(const esphome::ESPTime &now) {
 inline std::string date_text(const esphome::ESPTime &now) {
   if (!now.is_valid() || now.day_of_week < 1 || now.day_of_week > 7 || now.month < 1 || now.month > 12) return "";
   std::string text = fill(txt::date_full, "weekday", weekday_text(now));
+  text = fill(text, "weekday_short", tr(txt::date_weekdays_short + now.day_of_week - 1));
+  text = fill(text, "m", std::to_string(now.month));  // zh-hant fork: "12/29 週二"
   text = fill(text, "day", std::to_string(now.day_of_month));
   return fill(text, "month", tr(txt::date_months + now.month - 1));
 }

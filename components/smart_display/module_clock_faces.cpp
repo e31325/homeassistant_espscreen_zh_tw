@@ -759,8 +759,8 @@ inline std::string day_line(const esphome::ESPTime &t) { return t.is_valid() ? d
 // The day and the month alone ("10 december"), in the language's order.
 inline std::string day_month(const esphome::ESPTime &t) {
   if (!t.is_valid() || t.month < 1 || t.month > 12) return "";
-  return fill(fill(txt::date_day_month, "day", std::to_string(t.day_of_month)), "month",
-              tr(txt::date_months + t.month - 1));
+  return fill(fill(fill(txt::date_day_month, "day", std::to_string(t.day_of_month)), "m", std::to_string(t.month)),
+              "month", tr(txt::date_months + t.month - 1));
 }
 
 inline std::string day_short(const esphome::ESPTime &t) {

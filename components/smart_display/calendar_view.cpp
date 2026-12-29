@@ -4,6 +4,7 @@
 // Compiled on its own, as energy_view.cpp is: every header of this component lands in main.cpp, and on Xtensa the
 // literal pool of one object file must stay within reach of all of its code (page_receiver.cpp says how that broke).
 #define SD_GLOBALS_ELSEWHERE  // the globals of the headers are main.cpp's (sd_global.h)
+#include <cstring>
 #include "esphome/core/log.h"
 #include "runtime_tiles.h"
 #include "calendar_paint.h"
@@ -68,6 +69,7 @@ static const cc::Words &words() {
     w.days_long[i] = tr(txt::date_weekdays + (i + 1) % 7);
     w.letters[i] = tr(txt::date_weekdays_min + (i + 1) % 7);
   }
+  w.month_first = std::strncmp(screen_text::LANGUAGE, "zh", 2) == 0;  // zh-hant fork
   for (int i = 0; i < 12; ++i) {
     w.months[i] = tr(txt::date_months + i);
     w.months_short[i] = tr(txt::date_months_short + i);

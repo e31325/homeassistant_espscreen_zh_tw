@@ -86,9 +86,9 @@
         "11月",
         "12月"
       ],
-      "top_bar": "{month}月{day}日{weekday}",
-      "full": "{month}月{day}日{weekday}",
-      "day_month": "{month}月{day}日",
+      "top_bar": "{m}/{day} {weekday}",
+      "full": "{m}/{day} {weekday_short}",
+      "day_month": "{m}/{day}",
       "weekday_time": "{weekday} {time}"
     },
     "duration": {

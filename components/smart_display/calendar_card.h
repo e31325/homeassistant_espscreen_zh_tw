@@ -92,6 +92,8 @@ struct Words {
   std::string until, next, left, in, more, earlier, later, week, more_week, days_view;  // with {x} where a value goes
   std::array<std::string, 7> days, days_long, letters;
   std::array<std::string, 12> months, months_short;
+  // zh-hant fork: dates as Taiwan writes them, the month first and as numbers: "12/29 週二".
+  bool month_first = false;
   std::array<std::string, 4> views, view_notes;  // Up next, Day, Week, Month and a line under each in the choice
   std::string today_key;
   std::string booking;                       // a booking on its way ("Booking...")
@@ -517,6 +519,7 @@ inline std::string short_day(const Words &w, const Data &d, int day, int today) 
   if (day == today) return w.today;
   if (day == today + 1) return w.tomorrow;
   const Date dt = date_of(d, day);
+  if (w.month_first) return std::to_string(dt.month) + "/" + std::to_string(dt.day) + " " + w.days[dt.weekday];
   // A week or more away the day names its month too ("Wed 4 Nov"): "Wed 4" would read as this week's.
   const bool far = std::abs(day - today) >= 7 && !w.months_short[dt.month - 1].empty();
   return w.days[dt.weekday] + " " + std::to_string(dt.day) + (far ? " " + w.months_short[dt.month - 1] : "");
@@ -524,6 +527,7 @@ inline std::string short_day(const Words &w, const Data &d, int day, int today) 
 
 inline std::string long_day(const Words &w, const Data &d, int day) {
   const Date dt = date_of(d, day);
+  if (w.month_first) return std::to_string(dt.month) + "/" + std::to_string(dt.day) + " " + w.days[dt.weekday];
   return w.days_long[dt.weekday] + " " + std::to_string(dt.day) + " " + w.months[dt.month - 1];
 }
 
@@ -1501,8 +1505,23 @@ inline Heading heading(const Data &d, const Words &wd, View v, Moment t, const S
   const auto month_short = [&](int month) {
     return wd.months_short[month - 1].empty() ? wd.months[month - 1] : wd.months_short[month - 1];
   };
-  const auto with_year = [](const std::string &month, int year) { return month + " " + std::to_string(year); };
+  const auto with_year = [&](const std::string &month, int year) {
+    return wd.month_first ? std::to_string(year) + "\u5e74" + month : month + " " + std::to_string(year);  // 年
+  };
   const auto with_day = [](int day, const std::string &month) { return std::to_string(day) + " " + month; };
+  if (wd.month_first) {
+    // zh-hant fork: "12/28 – 1/3", "12/29 週二", "2026年12月".
+    const auto md = [](const Date &x) { return std::to_string(x.month) + "/" + std::to_string(x.day); };
+    if (v == WEEK || v == BLOCKS) {
+      const Date a = date_of(d, first), z = date_of(d, first + days - 1);
+      return {with_year(wd.months[a.month - 1], a.year), md(a) + " – " + md(z)};
+    }
+    if (v != MONTH) {
+      const int day = v == DAY ? st.day : t.day;
+      const Date date = date_of(d, day);
+      return {long_day(wd, d, day), md(date) + " " + wd.days[date.weekday]};
+    }
+  }
   if (v == WEEK || v == BLOCKS) {
     const Date a = date_of(d, first), z = date_of(d, first + days - 1);
     const std::string from = a.month == z.month ? std::to_string(a.day) : with_day(a.day, month_short(a.month));

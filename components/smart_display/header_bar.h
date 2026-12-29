@@ -138,6 +138,7 @@ inline std::string date_text(int day_of_week, int day_of_month, int month) {
   std::string text = fill(txt::date_top_bar, "weekday", tr(txt::date_weekdays_short + day_of_week - 1));
   text = fill(text, "weekday_min", tr(txt::date_weekdays_min + day_of_week - 1));
   text = fill(text, "day", std::to_string(day_of_month));
+  text = fill(text, "m", std::to_string(month));  // zh-hant fork: the month as a number ("12/29 週二")
   return fill(text, "month", tr(txt::date_months_short + month - 1));
 }
 

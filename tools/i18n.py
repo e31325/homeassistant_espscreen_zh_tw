@@ -188,7 +188,11 @@ def text_width():
 
 # Texts whose placeholders a language picks from a set: the top bar's date takes the weekday's abbreviation ({weekday},
 # "sam.") or its two letters ({weekday_min}, "Sa" in English).
-EITHER_PLACEHOLDER = {'screen.date.top_bar': {'weekday', 'weekday_min', 'day', 'month'}}
+# zh-hant fork: a date may also take the month as a number ({m}) and the full date the weekday's abbreviation, for
+# Taiwan's "12/29 週二".
+EITHER_PLACEHOLDER = {'screen.date.top_bar': {'weekday', 'weekday_min', 'day', 'month', 'm'},
+                      'screen.date.full': {'weekday', 'weekday_short', 'day', 'month', 'm'},
+                      'screen.date.day_month': {'day', 'month', 'm'}}
 
 # English that stays in the firmware on purpose, with why. Everything else a screen shows comes from the translations,
 # and `lint` fails on a new English text in the code, so it never slips back in.
