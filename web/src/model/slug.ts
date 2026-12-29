@@ -20,3 +20,10 @@ export function nodeName(text: string) {
     .replace(/^[^a-z]+/, "").slice(0, 30).replace(/-+$/, "");
   return clean || "screen";
 }
+/** zh-hant fork: a name for a file the browser saves, such as an exported layout. Keeps letters and digits of every
+ * script, so "客廳螢幕" stays 客廳螢幕 (slug would leave nothing of it), lower case, with one dash for every other run of
+ * characters; `fallback` when nothing is left. */
+export function fileName(text: string, fallback = "screen") {
+  const kept = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+  return kept || fallback;
+}

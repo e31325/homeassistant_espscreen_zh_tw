@@ -6,7 +6,7 @@ import { askConfirm } from "../composables/useConfirm";
 import { t } from "../i18n";
 import { label } from "../model/change-label";
 import * as pages from "../model/pages";
-import { slug } from "../model/slug";
+import { fileName } from "../model/slug";
 import { useDocumentStore } from "../stores/document";
 import { useInventoryStore } from "../stores/inventory";
 import { useScreenStore } from "../stores/screen";
@@ -38,7 +38,7 @@ export function exportLayout() {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${slug(useScreenStore().currentScreen?.name || "screen", { trim: false })}.layout.json`;
+  a.download = `${fileName(useScreenStore().currentScreen?.name || "")}.layout.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
   void useUiStore().copyText(text, undefined, "layout_json");
