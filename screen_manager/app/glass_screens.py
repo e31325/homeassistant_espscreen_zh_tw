@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import re
+import time
 from pathlib import Path
 
 import ha_pairing
@@ -28,6 +29,9 @@ NODE = re.compile(r'tessera-[0-9a-f]{6}')
 API_PORT = 6053
 PROBE_SECONDS = 8
 BOARD_SENSOR = 'Screen board'
+# A screen that did not answer is asked again after this long. One that did is not asked again: every connection counts
+# on its glass as Home Assistant (api_is_connected), so asking at every look made it blink between the two waits.
+ASK_AGAIN = 60
 
 
 def board_label(board):
@@ -101,6 +105,7 @@ class GlassScreens:
     def __init__(self, path):
         self.path = Path(path)
         self.kept = self._read()
+        self.asked = {}  # node -> (monotonic time, what it said or None)
 
     def _read(self):
         with contextlib.suppress(OSError, ValueError):
@@ -125,7 +130,14 @@ class GlassScreens:
             if node and NODE.fullmatch(node) and node not in nodes:
                 name = ((flow.get('context') or {}).get('title_placeholders') or {}).get('name') or node
                 nodes[node] = {'node': node, 'name': re.sub(r'\s*\([^)]*\)$', '', name), 'flow_id': flow.get('flow_id')}
-        answers = await asyncio.gather(*(probe(node, (self.kept.get(node) or {}).get('api_key')) for node in nodes))
+        now = time.monotonic()
+        self.asked = {node: seen for node, seen in self.asked.items() if node in nodes}
+        due = [node for node in nodes if node not in self.asked
+               or (self.asked[node][1] is None and now - self.asked[node][0] >= ASK_AGAIN)]
+        fresh = await asyncio.gather(*(probe(node, (self.kept.get(node) or {}).get('api_key')) for node in due))
+        for node, answer in zip(due, fresh):
+            self.asked[node] = (now, answer)
+        answers = [self.asked[node][1] for node in nodes]
         out = []
         for screen, answer in zip(nodes.values(), answers):
             board = (answer or {}).get('board') or ''

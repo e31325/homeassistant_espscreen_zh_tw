@@ -47,6 +47,15 @@ class FindScreens(unittest.TestCase):
         self.assertEqual(found[0]['name'], '觸控螢幕 83E850')
         self.assertIn('ESP32-S3-4848S040', found[0]['model'])
 
+    def test_asks_each_screen_once(self):
+        ha = FakeHa([flow('tessera-83e850', '觸控螢幕 83E850', 'f1')])
+        probe = mock.AsyncMock(return_value={'board': 'guition', 'mac': 'cc', 'name': 'x', 'provisionable': True})
+        with mock.patch.object(glass_screens, 'probe', probe):
+            for _ in range(3):
+                found = asyncio.run(self.store.found(ha))
+        self.assertEqual(probe.await_count, 1)
+        self.assertIn('ESP32-S3-4848S040', found[0]['model'])
+
     def test_add_gives_a_key_answers_the_flow_and_keeps_the_key(self):
         ha = FakeHa([flow('tessera-83e850', '觸控螢幕 83E850', 'f1')])
         probe = mock.AsyncMock(return_value={'board': 'guition', 'mac': 'cc', 'name': '觸控螢幕 83E850', 'provisionable': True})
