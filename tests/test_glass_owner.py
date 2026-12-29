@@ -46,7 +46,9 @@ class Wiring(unittest.TestCase):
         views = {'full_view_lvgl.h', 'module_call.cpp', 'plugin_host.cpp'}
         others = {'module_dock.h': 'the drawer a finger pulls up, closed when a view comes',
                   'ota_view_lvgl.h': 'the progress of an update, over everything',
-                  'saver_lvgl.h': 'the screensaver, under everything and gone with the wake'}
+                  'saver_lvgl.h': 'the screensaver, under everything and gone with the wake',
+                  # zh-hant fork: shown only while the screen has no Wi-Fi it can join, before anything else is there.
+                  'wifi_setup.cpp': 'choosing Wi-Fi on the glass, over everything until it is joined'}
         self.assertEqual(makes, views | set(others))
         self.assertIn('dock::close();', SOURCES['glass_views_lvgl.h'])
 

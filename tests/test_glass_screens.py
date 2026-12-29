@@ -89,5 +89,65 @@ class GiveKey(unittest.TestCase):
         client.noise_encryption_set_key.assert_awaited_once_with(key.encode())
 
 
+
+class Updates(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        root = Path(self.folder.name)
+        self.glass = glass_screens.GlassScreens(root / 'glass-screens.json')
+        self.glass.kept = {'tessera-83e850': {'api_key': base64.b64encode(bytes(32)).decode(), 'friendly': 'x'}}
+        self.updates = glass_screens.GlassUpdates(self.glass, root, source='http://test/glass')
+        self.updates.latest = {'build': '261230.1', 'notes': 'n', 'source': 'http://test/glass',
+                               'ota': {'file': 'a.ota.bin', 'sha256': 'x'}}
+        self.screens = [{'node': 'tessera-83e850', 'device_id': 'd1', 'id': 's1', 'name': '觸控螢幕', 'online': True},
+                        {'node': 'kitchen', 'device_id': 'd2', 'id': 's2', 'name': 'k', 'online': True}]
+        self.registry = [{'device_id': 'd1', 'original_name': 'Screen build', 'entity_id': 'text_sensor.b'}]
+
+    def test_an_older_or_unknown_build_is_due_and_other_screens_are_left_out(self):
+        for state, due in (('261229.3', True), ('261230.1', False), ('261231.1', False), ('unknown', True)):
+            view = self.updates.view(self.screens, self.registry, {'text_sensor.b': {'state': state}})
+            self.assertEqual([s['node'] for s in view['screens']], ['tessera-83e850'])
+            self.assertEqual(view['screens'][0]['due'], due, state)
+        self.assertEqual(glass_screens.build_tuple('261230.12'), (261230, 12))
+        self.assertIsNone(glass_screens.build_tuple('0.83.0'))
+
+    def test_sends_the_image_with_the_screens_key_and_follows_it_back(self):
+        image = Path(self.folder.name) / 'a.ota.bin'
+        image.write_bytes(b'x')
+        ota = mock.Mock(return_value=(0, None))
+        fake = mock.Mock(run_ota=ota)
+        with mock.patch.object(self.updates, 'newest', mock.AsyncMock(return_value=self.updates.latest)), \
+                mock.patch.object(self.updates, 'image', mock.AsyncMock(return_value=image)), \
+                mock.patch.dict(sys.modules, {'esphome.espota2': fake, 'esphome': mock.Mock(espota2=fake)}):
+            async def go():
+                self.updates.start('tessera-83e850', self.screens[0], '192.168.1.9')
+                await asyncio.sleep(0.05)
+            asyncio.run(go())
+        args, kwargs = ota.call_args
+        self.assertEqual(args[0], '192.168.1.9')
+        self.assertEqual(kwargs['noise_psk'], self.glass.kept['tessera-83e850']['api_key'])
+        self.assertEqual(self.updates.jobs['tessera-83e850']['state'], 'restarting')
+        view = self.updates.view(self.screens, self.registry, {'text_sensor.b': {'state': '261230.1'}})
+        self.updates.follow(view)
+        self.assertEqual(self.updates.jobs['tessera-83e850']['state'], 'done')
+
+    def test_a_refused_upload_fails_and_says_so(self):
+        fake = mock.Mock(run_ota=mock.Mock(return_value=(1, None)))
+        with mock.patch.object(self.updates, 'newest', mock.AsyncMock(return_value=self.updates.latest)), \
+                mock.patch.object(self.updates, 'image', mock.AsyncMock(return_value=Path('x'))), \
+                mock.patch.dict(sys.modules, {'esphome.espota2': fake, 'esphome': mock.Mock(espota2=fake)}):
+            async def go():
+                self.updates.start('tessera-83e850', self.screens[0], None)
+                await asyncio.sleep(0.05)
+            asyncio.run(go())
+        self.assertEqual(self.updates.jobs['tessera-83e850']['state'], 'failed')
+        self.assertEqual(fake.run_ota.call_args.args[0], 'tessera-83e850.local')
+
+    def test_refuses_a_screen_it_did_not_add(self):
+        with self.assertRaises(ValueError):
+            self.updates.start('kitchen', self.screens[1], None)
+
+
 if __name__ == '__main__':
     unittest.main()

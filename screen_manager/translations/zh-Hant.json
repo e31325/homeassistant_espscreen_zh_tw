@@ -6376,6 +6376,17 @@
       "no_screen": "目前沒有螢幕能做這件事。螢幕必須在線上，並使用最新的韌體。",
       "tells": "它告訴 Home Assistant 的內容",
       "tells_hint": "要啟動你自己的自動化：在那裡加入觸發條件，在它的選單中選擇「以 YAML 編輯」並貼上這段。"
+    },
+    "glass_update": {
+      "update": "更新韌體 {build}",
+      "downloading": "下載中…",
+      "sending": "傳送到螢幕…",
+      "restarting": "螢幕重新啟動中…",
+      "retry": "更新失敗，再試一次",
+      "failed": "更新沒有完成：{why}",
+      "done": "螢幕已更新到 {build}。",
+      "tip": "韌體 {from} → {to}。透過 Wi-Fi 更新，螢幕的 Wi-Fi、金鑰與版面都會保留。",
+      "older": "較舊的版本"
     }
   }
 }

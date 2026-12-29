@@ -6376,6 +6376,17 @@
       "no_screen": "No screen can do this now. It has to be online, with its newest firmware.",
       "tells": "What it tells Home Assistant",
       "tells_hint": "To start an automation of your own: add a trigger there, choose Edit in YAML in its menu and paste this."
+    },
+    "glass_update": {
+      "update": "Update to {build}",
+      "downloading": "Downloading…",
+      "sending": "Sending to the screen…",
+      "restarting": "Restarting…",
+      "retry": "Update failed, try again",
+      "failed": "The update did not go through: {why}",
+      "done": "The screen runs build {build} now.",
+      "tip": "Firmware {from} → {to}. Over Wi-Fi: the screen keeps its Wi-Fi, key and layout.",
+      "older": "an older build"
     }
   }
 }

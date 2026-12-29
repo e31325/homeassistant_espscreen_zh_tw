@@ -23,6 +23,8 @@ class Pairing:
         self.pairing = ha_pairing.Pairing()
         # zh-hant fork: screens set up on the glass that New screen → Find screens added, with the keys it gave them.
         self.glass = glass_screens.GlassScreens(self.path.parent / 'glass-screens.json')
+        # ... and the newest build of their firmware, sent over Wi-Fi (zh-hant/glass_release.py).
+        self.glass_updates = glass_screens.GlassUpdates(self.glass, self.path.parent)
         self._pairing_trouble = None
         # The room New screen asked for, until Home Assistant has the screen.
         self.rooms = screen_rooms.ScreenRooms(self.path.parent / 'screen-rooms.json')

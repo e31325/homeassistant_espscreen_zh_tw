@@ -111,6 +111,15 @@ def profile(variant, branch):
                                             '  SWIPE_PAGES_DEFAULT: "1"\n  HAN_ALWAYS: "1"\n'
                         + ''.join(f'  {name}: {json.dumps(value)}\n' for name, value in parts.items()), 1)
     text += '\nsmart_display:\n  passport: true\n'
+    # zh-hant fork: the build of this firmware, which a screen reports as "Screen build" so Tessera can tell it a newer one
+    # is out and send it over Wi-Fi (glass_screens.py, zh-hant/glass_release.py). TESSERA_BUILD, such as 261230.1.
+    build_id = os.environ.get('TESSERA_BUILD', '').strip()
+    if build_id:
+        if not re.fullmatch(r'[0-9]{6}\.[0-9]{1,3}', build_id):
+            sys.exit(f'TESSERA_BUILD {build_id!r} is not YYMMDD.N')
+        text = text.replace('\npackages:\n', '\npackages:\n  glass_build:\n    text_sensor:\n      - platform: template\n'
+                            '        name: "Screen build"\n        entity_category: diagnostic\n        update_interval: 1h\n'
+                            f'        lambda: \'return {{"{build_id}"}};\'\n', 1)
     if 'camera_sensor' not in shape.get('features', []):
         return text, []
     repo, folder, commit, manifest = camera(branch)
@@ -142,7 +151,12 @@ def build(args):
     (args.out / f'{args.board}.bin.gz').write_bytes(packed)
     version = re.search(r'SCREEN_FIRMWARE_VERSION: "([^"]+)"', (REPO / 'packages/core.yaml').read_text()).group(1)
     shape = shapes()[variants()[args.board][0]]
+    # zh-hant fork: the image an update over Wi-Fi sends, beside the whole flash image.
+    ota = next(iter(sorted((data_dir / 'build' / NAME).rglob('firmware.ota.bin'))), None)
+    if ota is not None:
+        (args.out / f'{args.board}.ota.bin').write_bytes(ota.read_bytes())
     (args.out / f'{args.board}.json').write_text(json.dumps({
+        'build': os.environ.get('TESSERA_BUILD', '').strip() or None,
         'firmware': version, 'esphome': shape['esphome'], 'size': len(data), 'packed': len(packed),
         'sha256': hashlib.sha256(data).hexdigest(), 'revisions': revisions(data, shape['chip']),
         'languages': languages(), 'plugins': plugins}, indent=2) + '\n')

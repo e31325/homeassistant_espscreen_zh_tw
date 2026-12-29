@@ -36,6 +36,8 @@ class Firmware(Controller):
             web.put('/api/firmware/wifi', self.wifi),
             web.get('/api/glass/found', self.glass_found),
             web.post('/api/glass/add', self.glass_add),
+            web.get('/api/glass/updates', self.glass_updates),
+            web.post('/api/glass/update', self.glass_update),
         ]
 
     async def status(self, request):
@@ -146,6 +148,29 @@ class Firmware(Controller):
         if data.get('area'):
             self.manager.rooms.ask(data['node'], data['area'])
         return web.json_response(added)
+
+    def _glass_view(self):
+        ha, updates = self.manager.ha, self.manager.glass_updates
+        view = updates.view(self.manager.screens(), getattr(ha, 'registry', []), getattr(ha, 'states', {}))
+        updates.follow(view)
+        return updates.view(self.manager.screens(), getattr(ha, 'registry', []), getattr(ha, 'states', {}))
+
+    async def glass_updates(self, request):
+        """zh-hant fork: the newest build of the fixed firmware and which screens set up on the glass run an older one
+        (glass_screens.GlassUpdates). `?again=1` reads the newest build again at once."""
+        await self.manager.glass_updates.newest(again=request.query.get('again') == '1')
+        return web.json_response(self._glass_view())
+
+    async def glass_update(self, request):
+        """zh-hant fork: send the newest build to one screen over Wi-Fi; the screen keeps its Wi-Fi, key and layout."""
+        data = await request.json()
+        node = data.get('node') if isinstance(data, dict) else None
+        screen = next((s for s in self.manager.screens() if node and s.get('node') == node), None)
+        if screen is None:
+            raise ValueError(t('addon.errors.invalid_input'))
+        await self.manager.glass_updates.newest()
+        self.manager.glass_updates.start(node, screen, screen.get('ip'))
+        return web.json_response(self._glass_view())
 
     async def prebuilt(self, request):
         """New screen's question how the firmware is made: whether GitHub has it ready for this board, with the parts

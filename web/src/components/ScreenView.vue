@@ -12,6 +12,7 @@ import LayoutBotKey from "./LayoutBotKey.vue";
 import LayoutView from "./LayoutView.vue";
 import SettingsTab from "./SettingsTab.vue";
 import ScreenStatus from "./ScreenStatus.vue";
+import GlassUpdate from "./GlassUpdate.vue";
 import ScreenPluginsTab from "./ScreenPluginsTab.vue";
 import StorageTab from "./StorageTab.vue";
 import Drawer from "./Drawer.vue";
@@ -219,6 +220,8 @@ useEventListener(document, "keydown", onKey);
     </div>
     <div class="head-right">
       <!-- One pill for the screen's state, the worst that is going on; the rest is behind it (ScreenStatus.vue). -->
+      <!-- zh-hant fork: a newer build of the fixed firmware, sent over Wi-Fi (GlassUpdate.vue). -->
+      <GlassUpdate v-if="!screen.virtual && screen.node" :screen="screen" />
       <ScreenStatus v-if="!ui.phone" :screen="screen" :away="away" :word="statusWord" :kind="statusKind" :detail="statusText" />
       <button v-if="doc.dirty && !ui.phone" id="save" type="button" class="btn primary" :disabled="doc.busy" title="⌘S" @click="doc.save()">
         <span v-if="doc.busy" class="spin small"></span>{{ doc.busy ? t("editor.common.saving") : t(screen.virtual ? "editor.preview.save" : "editor.common.save_send") }}

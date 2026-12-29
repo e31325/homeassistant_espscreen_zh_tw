@@ -12,6 +12,7 @@ Assistant again when it asks for the key later (a new discovery, a reauth), as i
 import asyncio
 import base64
 import contextlib
+import hashlib
 import json
 import logging
 import os
@@ -171,3 +172,150 @@ class GlassScreens:
                 await ha_pairing.allow_actions(ha, entry)
         LOG.info('%s: %s', node, 'in Home Assistant' if entry else ha_pairing.answered(last))
         return {'added': bool(entry), 'node': node, 'name': self.kept[node]['friendly']}
+
+
+# ---- Updates over Wi-Fi (zh-hant/glass_release.py makes them) ----
+# Where the newest build is told: the release "glass" of this fork, or `prebuilt_source`/glass for a test on the local
+# network. guition.json there names the build and its OTA image (zh-hant/glass_release.py).
+BUILD_SENSOR = 'Screen build'
+BUILD = re.compile(r'[0-9]{6}\.[0-9]{1,3}')
+OTA_PORT = 3232
+LOOK_EVERY = 3600          # seconds between looks at the newest build
+FOLLOW_SECONDS = 240       # how long a screen may take to come back with its new build
+MOST_OTA = 8 * 1024 * 1024
+
+
+def build_tuple(text):
+    return tuple(int(part) for part in text.split('.')) if isinstance(text, str) and BUILD.fullmatch(text) else None
+
+
+def glass_source():
+    """ESP_SCREENS_GLASS, else the folder glass beside the `prebuilt_source` option (a test on the local network), else
+    the release "glass" of this fork on GitHub."""
+    import prebuilt
+    from core import REPO
+    if os.environ.get('ESP_SCREENS_GLASS'):
+        return os.environ['ESP_SCREENS_GLASS'].rstrip('/')
+    local = prebuilt.option_source()
+    return f'{local}/glass' if local else f'{REPO}/releases/download/glass'
+
+
+class GlassUpdates:
+    """The newest build of the fixed firmware, which screens set up on the glass run an older one, and sending it."""
+
+    def __init__(self, glass, folder, source=None):
+        self.glass, self.folder = glass, Path(folder)
+        self.source = source
+        self.latest, self.looked = None, 0.0
+        self.jobs = {}  # node -> {'state', 'message', 'build'}
+        self.looking = asyncio.Lock()
+
+    async def newest(self, again=False):
+        """guition.json of the newest build, or None when it cannot be read."""
+        import aiohttp
+        async with self.looking:
+            if not again and self.looked and time.monotonic() - self.looked < LOOK_EVERY:
+                return self.latest
+            source = self.source or glass_source()
+            found = None
+            try:
+                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as http:
+                    async with http.get(f'{source}/guition.json') as response:
+                        if response.status == 200:
+                            found = await response.json(content_type=None)
+            except (aiohttp.ClientError, TimeoutError, ValueError) as error:
+                LOG.info('No answer about the newest screen firmware: %s', type(error).__name__)
+            if isinstance(found, dict) and found.get('format') == 1 and build_tuple(found.get('build')) \
+                    and isinstance(found.get('ota'), dict) and re.fullmatch(r'[A-Za-z0-9._-]{1,120}', str(found['ota'].get('file', ''))):
+                self.latest = {**found, 'source': source}
+            self.looked = time.monotonic()
+            return self.latest
+
+    @staticmethod
+    def build_of(screen, registry, states):
+        """The build a screen reports ("Screen build"), or None when it has none (a build before updates over Wi-Fi)."""
+        for item in registry or []:
+            if item.get('device_id') == screen.get('device_id') and item.get('original_name') == BUILD_SENSOR:
+                state = (states.get(item.get('entity_id')) or {}).get('state')
+                return state if build_tuple(state) else None
+        return None
+
+    def view(self, screens, registry, states):
+        """Every screen set up on the glass with its build, whether the newest is newer, and an update under way."""
+        latest = self.latest or {}
+        newest = build_tuple(latest.get('build'))
+        out = []
+        for screen in screens:
+            node = screen.get('node')
+            if not node or node not in self.glass.kept:
+                continue
+            build = self.build_of(screen, registry, states)
+            current = build_tuple(build)
+            out.append({'node': node, 'id': screen.get('id'), 'name': screen.get('name'), 'online': bool(screen.get('online', True)),
+                        'build': build, 'due': bool(newest and (current is None or current < newest)),
+                        'job': self.jobs.get(node)})
+        return {'latest': {key: latest.get(key) for key in ('build', 'notes', 'released', 'firmware')} if latest else None,
+                'screens': out}
+
+    def start(self, node, screen, host):
+        """Send the newest build to one screen, in the background; the view follows it in `job`."""
+        if node not in self.glass.kept:
+            raise ValueError('not a screen this app added')
+        if (self.jobs.get(node) or {}).get('state') in ('downloading', 'sending', 'restarting'):
+            return self.jobs[node]
+        self.jobs[node] = {'state': 'downloading', 'message': '', 'build': (self.latest or {}).get('build')}
+        asyncio.get_running_loop().create_task(self.run(node, host))
+        return self.jobs[node]
+
+    async def image(self, latest):
+        """The OTA image of a build, checked against its sha256; kept in the app's folder for the next screen."""
+        import aiohttp
+        entry = latest['ota']
+        path = self.folder / 'glass-firmware' / entry['file']
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == entry.get('sha256'):
+            return path
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=600)) as http:
+            async with http.get(f"{latest['source']}/{entry['file']}") as response:
+                response.raise_for_status()
+                data = await response.content.read(MOST_OTA + 1)
+        if len(data) > MOST_OTA or hashlib.sha256(data).hexdigest() != entry.get('sha256'):
+            raise ValueError('the firmware that came is not the one the release names')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        for old in path.parent.glob('*.ota.bin'):
+            old.unlink()
+        path.write_bytes(data)
+        return path
+
+    async def run(self, node, host):
+        job = self.jobs[node]
+        try:
+            latest = await self.newest(again=True)
+            if not latest:
+                raise ValueError('no newer firmware could be read')
+            job['build'] = latest['build']
+            path = await self.image(latest)
+            job['state'] = 'sending'
+            key = self.glass.kept[node]['api_key']
+            from esphome import espota2
+            code, _ = await asyncio.get_running_loop().run_in_executor(
+                None, lambda: espota2.run_ota(host or f'{node}.local', OTA_PORT, None, path, noise_psk=key))
+            if code != 0:
+                raise ValueError('the screen did not take the firmware')
+            job['state'] = 'restarting'
+            LOG.info('%s took build %s; it starts again', node, latest['build'])
+        except Exception as error:  # noqa: BLE001 - said on the screen's card; the screen keeps its firmware
+            job.update(state='failed', message=str(error) or type(error).__name__)
+            LOG.warning('Updating %s failed: %s', node, job['message'])
+
+    def follow(self, view):
+        """A screen that restarts after its update is done once it reports the build it was sent; failed when it does not
+        within FOLLOW_SECONDS."""
+        for screen in view['screens']:
+            job = self.jobs.get(screen['node'])
+            if not job or job['state'] != 'restarting':
+                continue
+            job.setdefault('since', time.monotonic())
+            if screen['build'] == job['build']:
+                job['state'] = 'done'
+            elif time.monotonic() - job['since'] > FOLLOW_SECONDS:
+                job.update(state='failed', message='the screen did not come back with the new firmware')
