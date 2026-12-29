@@ -3,6 +3,7 @@ the screens are stand-ins."""
 import asyncio
 import base64
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -190,6 +191,51 @@ class KeyFromHomeAssistant(unittest.TestCase):
 
     def test_no_folder_no_key(self):
         self.assertIsNone(glass_screens.ha_key('tessera-83e850', self.root / 'missing'))
+
+
+
+class Download(unittest.TestCase):
+    """The OTA image comes whole (it once came as its first few KB: StreamReader.read(n) is what has come so far) and
+    only when it is the one the release names."""
+
+    def fetch(self, body, sha):
+        import hashlib
+        from aiohttp import web
+
+        async def go():
+            async def serve(request):
+                response = web.StreamResponse()
+                await response.prepare(request)
+                for start in range(0, len(body), 4096):   # in pieces, as a CDN sends it
+                    await response.write(body[start:start + 4096])
+                    await asyncio.sleep(0)
+                await response.write_eof()
+                return response
+            app = web.Application()
+            app.router.add_get('/glass/a.ota.bin', serve)
+            runner = web.AppRunner(app)
+            await runner.setup()
+            site = web.TCPSite(runner, '127.0.0.1', 0)
+            await site.start()
+            port = site._server.sockets[0].getsockname()[1]
+            try:
+                folder = tempfile.mkdtemp()
+                updates = glass_screens.GlassUpdates(glass_screens.GlassScreens(Path(folder) / 'g.json'), folder)
+                latest = {'source': f'http://127.0.0.1:{port}/glass', 'ota': {'file': 'a.ota.bin', 'sha256': sha(body)}}
+                return await updates.image(latest)
+            finally:
+                await runner.cleanup()
+        return asyncio.run(go())
+
+    def test_the_whole_file_comes(self):
+        import hashlib
+        body = os.urandom(1024 * 1024)
+        path = self.fetch(body, lambda data: hashlib.sha256(data).hexdigest())
+        self.assertEqual(path.read_bytes(), body)
+
+    def test_another_file_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.fetch(os.urandom(64 * 1024), lambda data: '0' * 64)
 
 
 if __name__ == '__main__':

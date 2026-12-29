@@ -21,6 +21,7 @@ import time
 from pathlib import Path
 
 import ha_pairing
+from i18n import t
 from atomic import write_text
 from core.screens import SHAPES
 
@@ -174,7 +175,7 @@ class GlassScreens:
     async def add(self, ha, node):
         """Give the screen a key, and add it to Home Assistant with it. Returns {'added', 'node', 'name'}."""
         if not NODE.fullmatch(node or ''):
-            raise ValueError('not a screen set up on the glass')
+            raise ValueError(t('addon.glass.not_glass'))
         flow = next((f for f in await ha.flows() if ha_pairing.discovered_node(f) == node), None)
         key = self.key_of(node)
         if not key:
@@ -182,7 +183,7 @@ class GlassScreens:
         answer = await probe(node)
         if answer is not None and answer.get('provisionable', True):
             if not await give_key(node, key):
-                raise ValueError('the screen did not take its key')
+                raise ValueError(t('addon.glass.key_refused'))
         name = (answer or {}).get('name') or (flow and ((flow.get('context') or {}).get('title_placeholders') or {}).get('name')) or node
         self.kept[node] = {'api_key': key, 'friendly': re.sub(r'\s*\([^)]*\)$', '', name), 'board': (answer or {}).get('board', '')}
         self._write()
@@ -285,7 +286,7 @@ class GlassUpdates:
     def start(self, node, screen, host):
         """Send the newest build to one screen, in the background; the view follows it in `job`."""
         if not NODE.fullmatch(node or '') or not self.glass.key_of(node):
-            raise ValueError('not a screen this app can update: it has no key for it')
+            raise ValueError(t('addon.glass.no_key'))
         if (self.jobs.get(node) or {}).get('state') in ('downloading', 'sending', 'restarting'):
             return self.jobs[node]
         self.jobs[node] = {'state': 'downloading', 'message': '', 'build': (self.latest or {}).get('build')}
@@ -299,12 +300,21 @@ class GlassUpdates:
         path = self.folder / 'glass-firmware' / entry['file']
         if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == entry.get('sha256'):
             return path
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=600)) as http:
-            async with http.get(f"{latest['source']}/{entry['file']}") as response:
-                response.raise_for_status()
-                data = await response.content.read(MOST_OTA + 1)
-        if len(data) > MOST_OTA or hashlib.sha256(data).hexdigest() != entry.get('sha256'):
-            raise ValueError('the firmware that came is not the one the release names')
+        # The whole file, in pieces: StreamReader.read(n) gives what has come so far (a few KB), not n bytes.
+        data = bytearray()
+        try:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=600)) as http:
+                async with http.get(f"{latest['source']}/{entry['file']}") as response:
+                    response.raise_for_status()
+                    async for piece in response.content.iter_chunked(64 * 1024):
+                        data += piece
+                        if len(data) > MOST_OTA:
+                            raise ValueError(t('addon.glass.bad_download'))
+        except (aiohttp.ClientError, TimeoutError) as error:
+            raise ValueError(t('addon.glass.download_failed', why=type(error).__name__)) from error
+        data = bytes(data)
+        if hashlib.sha256(data).hexdigest() != entry.get('sha256'):
+            raise ValueError(t('addon.glass.bad_download'))
         path.parent.mkdir(parents=True, exist_ok=True)
         for old in path.parent.glob('*.ota.bin'):
             old.unlink()
@@ -316,16 +326,19 @@ class GlassUpdates:
         try:
             latest = await self.newest(again=True)
             if not latest:
-                raise ValueError('no newer firmware could be read')
+                raise ValueError(t('addon.glass.no_release'))
             job['build'] = latest['build']
             path = await self.image(latest)
             job['state'] = 'sending'
             key = self.glass.key_of(node)
             from esphome import espota2
-            code, _ = await asyncio.get_running_loop().run_in_executor(
-                None, lambda: espota2.run_ota(host or f'{node}.local', OTA_PORT, None, path, noise_psk=key))
+            try:
+                code, _ = await asyncio.get_running_loop().run_in_executor(
+                    None, lambda: espota2.run_ota(host or f'{node}.local', OTA_PORT, None, path, noise_psk=key))
+            except Exception as error:  # noqa: BLE001 - espota2's OTAError and socket errors alike
+                raise ValueError(t('addon.glass.send_failed', why=str(error) or type(error).__name__)) from error
             if code != 0:
-                raise ValueError('the screen did not take the firmware')
+                raise ValueError(t('addon.glass.refused'))
             job['state'] = 'restarting'
             LOG.info('%s took build %s; it starts again', node, latest['build'])
         except Exception as error:  # noqa: BLE001 - said on the screen's card; the screen keeps its firmware
@@ -343,4 +356,4 @@ class GlassUpdates:
             if screen['build'] == job['build']:
                 job['state'] = 'done'
             elif time.monotonic() - job['since'] > FOLLOW_SECONDS:
-                job.update(state='failed', message='the screen did not come back with the new firmware')
+                job.update(state='failed', message=t('addon.glass.not_back'))

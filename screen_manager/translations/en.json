@@ -1957,6 +1957,17 @@
         "leave": "Leave the meeting",
         "leave_hint": "The meeting goes on for the others"
       }
+    },
+    "glass": {
+      "not_glass": "This is not a screen set up with the fixed firmware.",
+      "key_refused": "The screen did not take its key.",
+      "no_key": "Tessera has no key for this screen, so it cannot update it.",
+      "no_release": "The newest firmware could not be read; check the internet connection of Home Assistant.",
+      "download_failed": "Downloading the firmware failed ({why}); try again.",
+      "bad_download": "The downloaded firmware does not match the release; try again.",
+      "send_failed": "Sending the firmware to the screen failed: {why}",
+      "refused": "The screen did not take the firmware.",
+      "not_back": "The screen did not come back with the new firmware; check the screen."
     }
   },
   "editor": {

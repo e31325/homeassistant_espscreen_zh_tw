@@ -1,5 +1,5 @@
 name: Tessera Screen Manager
-version: "0.4.135.1"
+version: "0.4.135.2"
 slug: esp_screen_manager
 description: "Tessera 正體中文版：Home Assistant 的觸控螢幕。拖拉就能排好 ESP32 螢幕（2.8 到 10.1 吋）的磚塊，不必重新燒錄。"
 url: https://tessera-maxgramser.on-forge.com

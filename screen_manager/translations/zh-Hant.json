@@ -1957,6 +1957,17 @@
         "leave": "離開會議",
         "leave_hint": "會議會為其他人繼續進行"
       }
+    },
+    "glass": {
+      "not_glass": "這不是用固定韌體設定的螢幕。",
+      "key_refused": "螢幕沒有接受金鑰。",
+      "no_key": "Tessera 沒有這台螢幕的金鑰，無法更新。",
+      "no_release": "讀不到最新韌體資訊，請檢查 Home Assistant 的網路連線。",
+      "download_failed": "下載韌體失敗（{why}），請再試一次。",
+      "bad_download": "下載的韌體和發佈資訊不符，請再試一次。",
+      "send_failed": "傳送韌體到螢幕失敗：{why}",
+      "refused": "螢幕沒有接受韌體。",
+      "not_back": "螢幕沒有以新版韌體重新連上，請檢查螢幕。"
     }
   },
   "editor": {
