@@ -1,164 +1,210 @@
 <p align="center">
-  <a href="https://tessera-maxgramser.on-forge.com"><img src="docs/images/show-hero.jpg" width="100%" alt="Tessera on a 10-inch and a 4-inch screen: a console with rings for the heating, a lamp, the music and the robot vacuum, the garden camera, curtains and scenes, and an album cover that fills its tile"></a>
+  <a href="https://tessera-maxgramser.on-forge.com"><img src="docs/images/show-hero.jpg" width="100%" alt="Tessera 在 10 吋與 4 吋螢幕上：控制台圓環控制暖氣、燈、音樂與掃地機器人，加上花園攝影機、窗簾、情境，以及填滿整格的專輯封面"></a>
 </p>
 
-<h1 align="center">Tessera</h1>
+<h1 align="center">Tessera 正體中文版</h1>
 
-<p align="center"><b>Beautiful touch screens for Home Assistant. No code, on affordable hardware.</b></p>
+<p align="center"><b>給 Home Assistant 用的漂亮觸控螢幕。不用寫程式，平價硬體就能用。</b></p>
 
 <p align="center">
-  <a href="https://tessera-maxgramser.on-forge.com/docs/quick-start"><b>Quick start</b></a> ·
-  <a href="https://tessera-maxgramser.on-forge.com/screens">Supported screens</a> ·
-  <a href="https://tessera-maxgramser.on-forge.com/docs/">Manual</a> ·
-  <a href="https://tessera-maxgramser.on-forge.com/plugins">Plugins</a> ·
-  <a href="https://discord.gg/AqvWBtKGYp">Discord</a>
+  <a href="#幾分鐘就能上牆"><b>快速開始</b></a> ·
+  <a href="#這個-fork-改了什麼">這個 fork 改了什麼</a> ·
+  <a href="https://tessera-maxgramser.on-forge.com/screens">支援的螢幕</a> ·
+  <a href="https://tessera-maxgramser.on-forge.com/docs/">原版說明書（英文）</a>
 </p>
+
+這是 [MaxGramser/homeassistant_espscreen](https://github.com/MaxGramser/homeassistant_espscreen)（Tessera）的正體中文
+fork，由 xangin 維護，不是原作者的官方版本。原專案由一個人在正職之外打造，免費而且會一直免費；如果你喜歡，請
+[支持原作者](#支持-tessera)。
+
+## 這個 fork 改了什麼
+
+### 1. 完全中文化
+
+- **螢幕介面**：全部正體中文，使用 Noto Sans TC 字型，內建三千五百多個常用字，Home Assistant 裡的中文名稱也能正常顯示。
+- **Home Assistant 附加元件（Tessera Screen Manager）**：設定頁、編輯器、所有提示與錯誤訊息都翻成正體中文
+  （約 5000 條），跟著 Home Assistant 的語言自動切換。
+- **編輯器預覽**：預覽畫面也帶中文字型，實體名稱、標題、歌名都看得到中文。
+
+### 2. 配對步驟大幅簡化：燒一個 bin 檔就好
+
+原版要先在附加元件裡選板子、填名稱和 Wi-Fi、編譯或下載專屬韌體，再插線燒錄。這個 fork 改成**所有螢幕共用同一個韌體檔**：
+
+- **不用預先寫入 Wi-Fi**：螢幕開機後自己列出附近的網路，點選後用螢幕上的鍵盤輸入密碼。
+- **不開熱點**，不用拿手機去連熱點設定。
+- **名稱自動產生**：每台螢幕依晶片 MAC 位址取名，例如「觸控螢幕 83E850」，同一個 bin 可以燒很多台。
+- **附加元件自動掃描**：「新增螢幕」第一頁會列出網路上已連線的螢幕，型號也是螢幕自己回報的，按「加入」就完成配對。
+  附加元件會自動產生加密金鑰給螢幕、加進 Home Assistant，並允許它執行動作。
+- **預設亮度 80%**，不會太刺眼。
+- 已存的 Wi-Fi 如果連續斷線 45 秒（例如換了路由器或改了密碼），螢幕會再次出現選網路的畫面。
+
+> 目前通用韌體只提供 **Guition ESP32-S3-4848S040（4 吋，480×480）**。其他螢幕仍可用附加元件裡原本的精靈安裝。
+
+## 幾分鐘就能上牆
+
+### 第 1 步：在 Home Assistant 安裝附加元件
+
+按下面的按鈕把這個倉庫加進 Home Assistant，然後安裝 **Tessera Screen Manager** 並啟動。
+
+[![把 Tessera 正體中文倉庫加入 Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fxangin%2Fhomeassistant_espscreen)
+
+或手動：**設定 → 附加元件 → 附加元件商店 → 右上角 ⋮ → 倉庫**，貼上 `https://github.com/xangin/homeassistant_espscreen`。
+
+### 第 2 步：下載韌體
+
+到 [Releases](https://github.com/xangin/homeassistant_espscreen/releases) 下載最新的
+`tessera-zh-hant-guition-fixed.bin`。每台螢幕都用同一個檔案，不需要任何編輯。
+
+### 第 3 步：燒錄到螢幕
+
+用 USB **資料線**把螢幕接到電腦，擇一方式燒錄：
+
+- **用瀏覽器（最簡單）**：以 Chrome 或 Edge 開啟 [ESPHome Web](https://web.esphome.io)，按「CONNECT」選螢幕的序列埠，
+  再按「INSTALL」，選剛下載的 `.bin` 檔，等它寫完。
+- **用指令**：`esptool --chip esp32s3 write-flash 0x0 tessera-zh-hant-guition-fixed.bin`
+
+### 第 4 步：在螢幕上選 Wi-Fi
+
+螢幕重開後會出現「連接 Wi-Fi」與附近網路的清單：
+
+1. 點你家的網路。
+2. 用螢幕鍵盤輸入密碼，按右下角的勾勾。
+3. 螢幕顯示「正在連線到…」後會自己重開，接著連上網路。
+
+### 第 5 步：在附加元件加入螢幕
+
+1. 在 Home Assistant 側邊欄打開 **Tessera**，按「新增螢幕」。
+2. 最上面「網路上的螢幕」會列出你的螢幕，例如「觸控螢幕 83E850 · Guition ESP32-S3-4848S040 (4")」。
+3. 按「加入」。
+
+完成後螢幕就出現在螢幕清單裡。
+
+### 第 6 步：把家拖到螢幕上
+
+燈、音樂、暖氣：把磚塊拖到頁面上，就會出現在螢幕上。不用 YAML、不用 MQTT、不用權杖。
 
 <p align="center">
-  <a href="https://github.com/sponsors/MaxGramser"><img src="https://img.shields.io/badge/Sponsor-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="32"></a>
-  <a href="https://buymeacoffee.com/f5j9jnkmhpv"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee" height="32"></a>
+  <img src="docs/images/show-editor.jpg" width="100%" alt="Home Assistant 裡的 Tessera 編輯器：家庭螢幕的各頁並排，第一頁是五個圓環的控制台，下面是家中所有東西的資料庫">
 </p>
 
-Tessera is built by one person, next to a day job. It is free, and it stays free. If it hangs on your wall, please
-[help keep it going](#support-tessera).
+## 家裡每個人都會用
 
-## On your wall in minutes
-
-1. **Add Tessera to Home Assistant.** One click, then install **Tessera Screen Manager** and open it.
-
-   [![Add the Tessera repository to your Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FMaxGramser%2Fhomeassistant_espscreen)
-2. **Plug the screen in** with a USB data cable, into Home Assistant or your own computer.
-3. **Follow the wizard.** Pick your screen, give it a name, press Install. The recommended screens have ready-made
-   firmware, so there is nothing to build.
-4. **Drag your home onto it.** Lights, music, heating: drop a tile on the page and it is on the screen.
-
-No YAML, no MQTT, no tokens. Updates go over Wi-Fi. No App store in your Home Assistant?
-[Install with Docker](https://tessera-maxgramser.on-forge.com/docs/docker).
+燈看起來就是燈。點一下開關、滑動調亮度、長按看更多。不用解釋，客人和長輩都會用。每塊磚的大小、顏色和圖示都能選，
+有淺色和深色模式。
 
 <p align="center">
-  <img src="docs/images/show-editor.jpg" width="100%" alt="The Tessera editor in Home Assistant: the pages of a family screen side by side, the first with a console of five rings, and the library of everything in the home under them">
-</p>
-
-## Everyone at home gets it
-
-A light looks like a light. Tap it and it switches, slide and it dims, hold it for more. Nobody needs an explanation, not
-your guests and not your grandmother. Pick the size, colour and icon of every tile, light or dark, in ten languages.
-
-<p align="center">
-  <img src="docs/images/show-tiles.webp" width="100%" alt="A page of large tiles: a lamp with its brightness and four colour presets, a blind, a thermostat, a kitchen dimmer, curtains with their keys, and four coloured buttons for Good morning, Leave home, Movie night and Good night">
+  <img src="docs/images/show-tiles.webp" width="100%" alt="一頁大磚塊：有亮度和四種顏色預設的燈、百葉窗、恆溫器、廚房調光器、窗簾，以及早安、出門、電影之夜、晚安四個彩色按鈕">
 </p>
 <p align="center">
-  <img src="docs/images/show-small-music.webp" width="32%" alt="A 4-inch screen with an album cover that fills its tile, a lamp whose whole tile is its slider and a Dinner button">
-  <img src="docs/images/show-small-simple.webp" width="32%" alt="A 4-inch screen with six tiles: two lamps whose whole tile is the slider, the coffee machine, a map of where Sam is, and buttons for Movie night and Good night">
-  <img src="docs/images/show-small-console.webp" width="32%" alt="A 4-inch screen in dark mode with a console of two rings, the heating and the music, above four coloured buttons">
+  <img src="docs/images/show-small-music.webp" width="32%" alt="4 吋螢幕：填滿整格的專輯封面、整格就是滑桿的燈，以及晚餐按鈕">
+  <img src="docs/images/show-small-simple.webp" width="32%" alt="4 吋螢幕上的六塊磚：兩盞整格就是滑桿的燈、咖啡機、家人位置地圖，以及電影之夜和晚安按鈕">
+  <img src="docs/images/show-small-console.webp" width="32%" alt="深色模式的 4 吋螢幕：暖氣和音樂兩個圓環的控制台，下面是四個彩色按鈕">
 </p>
 
-## And then it goes a lot further
+## 還能做更多
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/show-doorbell.webp" alt="A doorbell call on the screen: a courier with a parcel looks up into the camera above the door, with keys to open the door, to talk and for the sound"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/doorbell">Doorbell</a></b><br>See who is there, talk back and open the door.</td>
-    <td width="50%" valign="top"><img src="docs/images/show-intercom.webp" alt="A video call from the kitchen screen to the living room screen"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/calls">Intercom</a></b><br>Call from room to room, with video or sound only.</td>
+    <td width="50%" valign="top"><img src="docs/images/show-doorbell.webp" alt="螢幕上的門鈴來電：拿著包裹的快遞員抬頭看著門上的攝影機，旁邊有開門、通話和聲音按鍵"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/doorbell">門鈴</a></b><br>看是誰在門口、回話、開門。</td>
+    <td width="50%" valign="top"><img src="docs/images/show-intercom.webp" alt="從廚房螢幕打視訊電話到客廳螢幕"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/calls">對講機</a></b><br>房間之間互相通話，可視訊或只用聲音。</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/images/show-music.webp" alt="A music page with large album covers for three rooms, beside lights, curtains and the heating"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/media">Music</a></b><br>Covers as large as you like, in every room.</td>
-    <td valign="top"><img src="docs/images/show-energy.webp" alt="The energy card: solar, grid, battery and house with moving power between them, and meters beside it"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/energy">Energy</a></b><br>Solar, battery, grid and the biggest users, live.</td>
+    <td valign="top"><img src="docs/images/show-music.webp" alt="音樂頁：三個房間的大專輯封面，旁邊是燈、窗簾和暖氣"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/media">音樂</a></b><br>封面想多大就多大，每個房間都能控制。</td>
+    <td valign="top"><img src="docs/images/show-energy.webp" alt="能源卡：太陽能、電網、電池和住家之間的即時電力流動，旁邊是電表"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/energy">能源</a></b><br>太陽能、電池、電網和最耗電的設備，即時顯示。</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/images/show-climate.webp" alt="A climate page in dark mode: three thermostats, the temperature of the day as a graph, the humidity, a ceiling fan, a blind and the weather"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/climate">Climate</a></b><br>Every mode, fan speed and swing your unit has.</td>
-    <td valign="top"><img src="docs/images/show-weather.webp" alt="The weather over the whole screen: seven days with their temperatures as a line and the rain under it"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/weather">Weather</a></b><br>By the hour or the week, or the sky itself as a tile.</td>
+    <td valign="top"><img src="docs/images/show-climate.webp" alt="深色模式的空調頁：三個恆溫器、當日溫度曲線、濕度、吊扇、百葉窗和天氣"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/climate">空調</a></b><br>冷氣有的模式、風速、擺風全都能控制。</td>
+    <td valign="top"><img src="docs/images/show-weather.webp" alt="全螢幕天氣：七天的溫度曲線與下方的降雨量"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/weather">天氣</a></b><br>逐時或一週預報，也可以把天空本身當成一塊磚。</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/images/show-calendar.webp" alt="A full week in the calendar, with appointments in the colours of their calendars"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/calendar">Calendar</a></b><br>The whole family's week at a glance.</td>
-    <td valign="top"><img src="docs/images/show-screensaver.webp" alt="The screensaver with a photo of a mountain lake over the whole screen"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/screensaver">Screensaver</a></b><br>Your photos, a beautiful clock, or what plays.</td>
+    <td valign="top"><img src="docs/images/show-calendar.webp" alt="行事曆的一整週，約會以各自行事曆的顏色標示"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/tiles/calendar">行事曆</a></b><br>全家人這週的行程一眼看完。</td>
+    <td valign="top"><img src="docs/images/show-screensaver.webp" alt="螢幕保護程式：一張山中湖泊的照片填滿整個螢幕"><br><b><a href="https://tessera-maxgramser.on-forge.com/docs/screensaver">螢幕保護程式</a></b><br>你的照片、漂亮的時鐘，或正在播放的音樂。</td>
   </tr>
 </table>
 
-**Also there:** [live cameras](https://tessera-maxgramser.on-forge.com/docs/cameras),
-[alerts from your automations](https://tessera-maxgramser.on-forge.com/docs/alerts),
-[an alarm keypad](https://tessera-maxgramser.on-forge.com/docs/home-alarm),
-[curtains and blinds that move like the real ones](https://tessera-maxgramser.on-forge.com/docs/tiles/covers),
-[your robot vacuum on its own map](https://tessera-maxgramser.on-forge.com/docs/tiles/vacuum), and
-[plugins](https://tessera-maxgramser.on-forge.com/plugins) for a voice assistant, public transport, a plane radar, the
-cinema and more. You can [make your own](https://github.com/MaxGramser/tessera-plugins) too.
+**另外還有：**[即時攝影機](https://tessera-maxgramser.on-forge.com/docs/cameras)、
+[自動化發出的警示](https://tessera-maxgramser.on-forge.com/docs/alerts)、
+[保全鍵盤](https://tessera-maxgramser.on-forge.com/docs/home-alarm)、
+[像真的一樣移動的窗簾與百葉窗](https://tessera-maxgramser.on-forge.com/docs/tiles/covers)、
+[在自己地圖上的掃地機器人](https://tessera-maxgramser.on-forge.com/docs/tiles/vacuum)，以及語音助理、大眾運輸、
+飛機雷達、電影院等[外掛](https://tessera-maxgramser.on-forge.com/plugins)。你也可以[自己寫外掛](https://github.com/MaxGramser/tessera-plugins)。
 
-**New: the console and the sidebar.** Large rings you turn with a finger, and on screens of 7 inches and up a calm column
-with the time, the weather and your agenda, as in the picture at the top.
+**新功能：控制台與側邊欄。**用手指轉動的大圓環；7 吋以上的螢幕還有一欄安靜的側邊欄，顯示時間、天氣和行程，
+就像最上面那張圖。
 
-<sub>What a screen can do depends on its hardware: live video, sound and calls need an ESP32-P4 screen with a microphone,
-a speaker or a camera. Every screen's page says what it has.</sub>
+<sub>螢幕能做什麼取決於硬體：即時影像、聲音和通話需要有麥克風、喇叭或攝影機的 ESP32-P4 螢幕。每款螢幕的頁面都會寫它有什麼。</sub>
 
-## A screen for every room
+## 每個房間都有適合的螢幕
 
-From 2.8 to 10.1 inch, from CYD to Guition, Waveshare, Seeed, M5Stack and Sunton: **more than 30 boards**, colour and
-e-paper. These are the ones we recommend.
+從 2.8 吋到 10.1 吋，CYD、Guition、Waveshare、Seeed、M5Stack、Sunton 等**超過 30 種板子**，彩色與電子紙都有。
+下面是原作者推薦的幾款：
 
-| Screen | Size | Good for |
+| 螢幕 | 尺寸 | 適合 |
 | --- | --- | --- |
-| [Seeed reTerminal D1001](https://tessera-maxgramser.on-forge.com/screens/reterminald1001) | 8 inch | Everything: live cameras, intercom and voice, with a battery |
-| [Guition JC8012P4A1 V3](https://tessera-maxgramser.on-forge.com/screens/jc8012p4a1v3) | 10.1 inch | The whole home on one page |
-| [Seeed SenseCAP Indicator](https://tessera-maxgramser.on-forge.com/screens/sensecapd1) | 4 inch | A finished little screen with its own stand |
-| [Guition 4848S040](https://tessera-maxgramser.on-forge.com/screens/guition) | 4 inch | In the wall, or on a printed stand |
+| [Seeed reTerminal D1001](https://tessera-maxgramser.on-forge.com/screens/reterminald1001) | 8 吋 | 全部功能：即時攝影機、對講與語音，內建電池 |
+| [Guition JC8012P4A1 V3](https://tessera-maxgramser.on-forge.com/screens/jc8012p4a1v3) | 10.1 吋 | 一頁就放下整個家 |
+| [Seeed SenseCAP Indicator](https://tessera-maxgramser.on-forge.com/screens/sensecapd1) | 4 吋 | 自帶底座的完整小螢幕 |
+| [Guition 4848S040](https://tessera-maxgramser.on-forge.com/screens/guition) | 4 吋 | 嵌牆或放在列印的支架上（**本 fork 的通用韌體支援這款**） |
 
-[See every screen and how well it is tested](https://tessera-maxgramser.on-forge.com/screens). Similar names can hide
-different hardware, so check the exact model before you order. Got yours working?
-[Tell the next person](https://tessera-maxgramser.on-forge.com/community/share?type=installation).
+[查看所有螢幕與測試程度](https://tessera-maxgramser.on-forge.com/screens)。名稱相近的螢幕硬體可能不同，訂購前請確認型號。
 
-## Support Tessera
+## 支持 Tessera
 
-- **[Sponsor on GitHub](https://github.com/sponsors/MaxGramser)**, [every month](https://buymeacoffee.com/f5j9jnkmhpv/membership) or
-  [one coffee](https://buymeacoffee.com/f5j9jnkmhpv). It buys time to build and test.
-- **Buy your screen through these links.** The [reTerminal D1001](https://www.seeedstudio.com/reTerminal-D1001-p-6729.html?sensecap_affiliate=pxaEhRk&referring_service=link)
-  and the [SenseCAP Indicator](https://www.seeedstudio.com/SenseCAP-Indicator-D1-p-5643.html?sensecap_affiliate=pxaEhRk&referring_service=link)
-  are 5% off with code `S3WYRVA0`. These are affiliate links: Tessera gets a small part of the sale.
-- **Print a stand.** They are free on MakerWorld, and a like or a Boost there helps.
+以下是原作者 MaxGramser 的支持管道：
+
+- **[在 GitHub 贊助](https://github.com/sponsors/MaxGramser)**，可以[每月贊助](https://buymeacoffee.com/f5j9jnkmhpv/membership)或
+  [請一杯咖啡](https://buymeacoffee.com/f5j9jnkmhpv)，讓作者有時間開發和測試。
+- **透過以下連結購買螢幕。**[reTerminal D1001](https://www.seeedstudio.com/reTerminal-D1001-p-6729.html?sensecap_affiliate=pxaEhRk&referring_service=link)
+  與 [SenseCAP Indicator](https://www.seeedstudio.com/SenseCAP-Indicator-D1-p-5643.html?sensecap_affiliate=pxaEhRk&referring_service=link)
+  使用代碼 `S3WYRVA0` 打 95 折。這些是聯盟連結，Tessera 會分到一小部分。
+- **列印支架。**支架在 MakerWorld 免費下載，按讚或 Boost 也有幫助。
 
 <p align="center">
-  <a href="https://makerworld.com/en/@maxgramser/upload"><img src="docs/images/stand-guition-10.jpg" width="24%" alt="The 10.1-inch Guition in a round black printed base"></a>
-  <a href="https://makerworld.com/en/models/3485702"><img src="docs/images/stand-d1001.jpg" width="24%" alt="The reTerminal D1001 on a round white printed base"></a>
-  <a href="https://makerworld.com/en/models/3410079"><img src="docs/images/stand-guition-v2.jpg" width="24%" alt="The 4-inch Guition in a black printed wedge stand"></a>
-  <a href="https://makerworld.com/en/models/3389654"><img src="docs/images/stand-guition.jpg" width="24%" alt="The 4-inch Guition in an upright black printed stand"></a>
+  <a href="https://makerworld.com/en/@maxgramser/upload"><img src="docs/images/stand-guition-10.jpg" width="24%" alt="10.1 吋 Guition 放在黑色圓形列印底座上"></a>
+  <a href="https://makerworld.com/en/models/3485702"><img src="docs/images/stand-d1001.jpg" width="24%" alt="reTerminal D1001 放在白色圓形列印底座上"></a>
+  <a href="https://makerworld.com/en/models/3410079"><img src="docs/images/stand-guition-v2.jpg" width="24%" alt="4 吋 Guition 放在黑色楔形列印支架上"></a>
+  <a href="https://makerworld.com/en/models/3389654"><img src="docs/images/stand-guition.jpg" width="24%" alt="4 吋 Guition 放在直立的黑色列印支架上"></a>
 </p>
 
-Want to fund a bigger step? [Send a mail](mailto:maxgramser@gmail.com?subject=Funding%20for%20Tessera%3A%20an%20offer%20or%20an%20idea).
+## 問題、想法與錯誤回報
 
-## Questions, ideas and bugs
+- **中文版或簡化配對的問題**：請在[這個 fork 開 issue](https://github.com/xangin/homeassistant_espscreen/issues)。
+- **原版功能的錯誤**：請到[原專案的 GitHub issue](https://github.com/MaxGramser/homeassistant_espscreen/issues)。
+- **想法或新板子**：加到原作者的[願望清單](https://tessera-maxgramser.on-forge.com/wishlist)或投票。
+- **問問題**：原作者的[社群](https://tessera-maxgramser.on-forge.com/community)或 [Discord](https://discord.gg/AqvWBtKGYp)。
+- **自己開發**：[完整參考](README_EXTENDED.md)、[開發文件](docs/README.md)、[版本紀錄](screen_manager/CHANGELOG.md)（英文），
+  以及中文版自己編譯的說明 [zh-hant/README.md](zh-hant/README.md)。Tessera 使用自己的 **ESPHome 2026.11.1** 編譯；
+  也能在你自己的 ESPHome Device Builder 以 ESPHome 2026.11（2026.11.1 或之後的 2026.11 版）編譯。
 
-- **Something is broken:** open a [GitHub issue](https://github.com/MaxGramser/homeassistant_espscreen/issues).
-- **An idea or a new board:** add it to the [wishlist](https://tessera-maxgramser.on-forge.com/wishlist), or vote for it.
-- **A question:** ask in the [community](https://tessera-maxgramser.on-forge.com/community) or on [Discord](https://discord.gg/AqvWBtKGYp).
-- **Building on it:** the [full reference](README_EXTENDED.md), the [developer docs](docs/README.md) and the
-  [release history](screen_manager/CHANGELOG.md). Tessera builds with its own **ESPHome 2026.11.1**; it also builds in your own
-  ESPHome Device Builder with ESPHome 2026.11 (2026.11.1 or a later 2026.11 release).
-
-## What you may do with it
+## 使用授權
 
 | | |
 | --- | --- |
-| **Use it at home or at work** | Yes. Free, on as many screens as you like. |
-| **Install it for a customer, as a service** | Yes, and you may charge for your work. |
-| **Change it and share it** | Yes, under the same licence, with your source code. |
-| **Write or film about it** | Yes. Press, bloggers and video makers may use every picture here, the logo and the texts, without asking. |
-| **Sell it as a product** | Please don't. No screens sold with Tessera on them, and no product built on it, without [talking to us first](mailto:maxgramser@gmail.com?subject=Tessera%20in%20a%20product). |
+| **在家或公司使用** | 可以，免費，螢幕數量不限。 |
+| **幫客戶安裝，當成服務** | 可以，你也可以收工錢。 |
+| **修改並分享** | 可以，但要用同一個授權，並公開你的原始碼。 |
+| **寫文章或拍影片介紹** | 可以。媒體、部落客與影片創作者可以不經詢問使用這裡的圖片、標誌與文字。 |
+| **當成產品販售** | 請不要。未經[原作者同意](mailto:maxgramser@gmail.com?subject=Tessera%20in%20a%20product)，請勿販售內含 Tessera 的螢幕或以它為基礎的產品。 |
 
-The code is under the [GNU AGPL v3](LICENSE), and that licence is what counts legally. It lets others pass Tessera on, also
-for money, as long as they publish all of their source code under it. Not selling it as a product is our request on top of
-that. The name Tessera and its logo are not part of the licence: a product may not present itself as Tessera. Releases up
-to and including 0.4.38 were under the MIT License and stay so.
+程式碼採用 [GNU AGPL v3](LICENSE)，法律上以這份授權為準。它允許別人轉發 Tessera（也可以收費），前提是以同一授權公開全部原始碼。
+「不要當成產品販售」是原作者在授權之外的請求。Tessera 名稱與標誌不屬於授權範圍：產品不得自稱為 Tessera。
+0.4.38（含）以前的版本採 MIT 授權，維持不變。
 
-## Credits
+## 致謝
 
-- Tessera started from Adrian Kuehlewind's [ESPHome-touch-display-mount](https://github.com/akuehlewind/ESPHome-touch-display-mount),
-  which still has beautiful printable mounts for the CYD.
-- It stands on [Home Assistant](https://www.home-assistant.io), [ESPHome](https://esphome.io) and [LVGL](https://lvgl.io), with
-  [Material Design Icons](https://pictogrammers.com/library/mdi/) and the Roboto and Montserrat fonts.
-- Thank you to [everyone who sent code](https://github.com/MaxGramser/homeassistant_espscreen/graphs/contributors), tested a
-  board, translated a text or reported a bug. The [release history](screen_manager/CHANGELOG.md) names them with their work.
-- The screens here are drawn by the real firmware, with a made-up home. The covers are
-  [THNDR](https://open.spotify.com/artist/5DGDPkRwSU0zbAOlfRZnCs)'s own releases. The courier at the door is nobody real: that picture was made with ElevenLabs. The other photos are from Unsplash, by
-  [silverkblack](https://unsplash.com/photos/6FKJpFpLGs0),
-  [frontrowsociety_net](https://unsplash.com/photos/kPb3Q0BZUtQ) and [bobvanaubel](https://unsplash.com/photos/3ERr2ip5T9k).
-- Third-party code and its licences are in [NOTICE](NOTICE).
+- Tessera 起源於 Adrian Kuehlewind 的 [ESPHome-touch-display-mount](https://github.com/akuehlewind/ESPHome-touch-display-mount)，
+  那裡仍有很棒的 CYD 列印支架。
+- 建立在 [Home Assistant](https://www.home-assistant.io)、[ESPHome](https://esphome.io) 和 [LVGL](https://lvgl.io) 之上，
+  使用 [Material Design Icons](https://pictogrammers.com/library/mdi/) 與 Roboto、Montserrat 字型；
+  中文版另外使用 [Noto Sans TC](https://github.com/notofonts/noto-cjk)（SIL OFL，見 [fonts/NotoSansTC-OFL.txt](fonts/NotoSansTC-OFL.txt)）
+  與 justfont 的常用字表（[fonts/han/](fonts/han/README.md)）。
+- 感謝[所有貢獻程式碼的人](https://github.com/MaxGramser/homeassistant_espscreen/graphs/contributors)，
+  以及測試板子、翻譯文字、回報錯誤的人。[版本紀錄](screen_manager/CHANGELOG.md)列出了他們的貢獻。
+- 這裡的螢幕畫面都是由真正的韌體繪製，家是虛構的。專輯封面是 [THNDR](https://open.spotify.com/artist/5DGDPkRwSU0zbAOlfRZnCs)
+  自己的作品。門口的快遞員不是真人，那張圖是用 ElevenLabs 製作的。其他照片來自 Unsplash，作者為
+  [silverkblack](https://unsplash.com/photos/6FKJpFpLGs0)、[frontrowsociety_net](https://unsplash.com/photos/kPb3Q0BZUtQ)
+  與 [bobvanaubel](https://unsplash.com/photos/3ERr2ip5T9k)。
+- 第三方程式碼與其授權列在 [NOTICE](NOTICE)。
 
-<sub>Tessera was called ESP Screens before. It is an independent project, not affiliated with Home Assistant. Looking for
-[Tesserae](https://tesserae.ink)? That is a separate project for e-ink dashboards.</sub>
+<sub>Tessera 以前叫 ESP Screens。它是獨立專案，與 Home Assistant 無關；本 fork 也不是原作者的官方版本。在找
+[Tesserae](https://tesserae.ink)？那是另一個電子紙儀表板專案。</sub>

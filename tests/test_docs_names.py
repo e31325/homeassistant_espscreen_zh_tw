@@ -210,8 +210,9 @@ class DocsNames(unittest.TestCase):
         # each of them says the new one. The editor's Settings, Builds reads it from the app itself.
         image = re.search(r'(?m)^FROM ghcr\.io/esphome/esphome:(\d+\.\d+\.\d+)', (ROOT / 'screen_manager' / 'Dockerfile').read_text())
         self.assertIsNotNone(image, 'screen_manager/Dockerfile starts from ESPHome\'s image')
-        said = (('README.md', r'builds with its own \*\*ESPHome (\S+?)\*\*'),
-                ('README.md', r'Device Builder\s+with ESPHome \d+\.\d+ \((\S+) or a later'),
+        # zh-hant fork: README.md is in Traditional Chinese.
+        said = (('README.md', r'使用自己的 \*\*ESPHome (\S+?)\*\*'),
+                ('README.md', r'Device Builder 以 ESPHome \d+\.\d+（(\S+) 或之後'),
                 ('screen_manager/DOCS.md', r'builds every screen with its own ESPHome \*\*(\S+?)\*\*'),
                 ('screen_manager/DOCS.md', r'Use ESPHome (\S+) too'),
                 ('docs/UPDATING_4MB_SCREENS.md', r'ESPHome\s+\d+\.\d+ \((\S+) or a later'),
