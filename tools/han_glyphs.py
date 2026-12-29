@@ -5,7 +5,7 @@ A screen's text fonts are Roboto, which has no Chinese. A screen whose LANGUAGE 
 Noto Sans TC (OFL, fonts/NotoSansTC-OFL.txt), an `extras` entry of each text font in packages/core.yaml. Which
 characters, in one place:
 
-- the interface: every character of the `screen` texts in screen_manager/translations/zh-Hant.json;
+- the interface: every character of the `screen` and `addon.screen` texts in screen_manager/translations/zh-Hant.json;
 - common punctuation of Chinese text;
 - the common characters: fonts/han/jf3500.txt (3500 common characters) and fonts/han/jf7000.txt (justfont's jf7000,
   about 7000 characters in daily use; fonts/han/README.md);
@@ -66,7 +66,9 @@ def strings(value):
 
 
 def interface():
-    text = ''.join(strings(json.loads(ZH.read_text(encoding='utf-8')).get('screen', {})))
+    texts = json.loads(ZH.read_text(encoding='utf-8'))
+    # The screen's own texts, and the app's that it sends to a screen (addon.screen: tile names, states, the saver).
+    text = ''.join(strings(texts.get('screen', {}))) + ''.join(strings(texts.get('addon', {}).get('screen', {})))
     return set(re.sub(r'\{[a-z_]+\}', '', text))
 
 

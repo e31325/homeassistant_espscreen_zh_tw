@@ -829,6 +829,390 @@
       "waning_new": "漸虧，{date} 新月"
     }
   },
-  "addon": {},
+  "addon": {
+    "screen": {
+      "zoom": {
+        "now": "現在",
+        "none": "沒有會議"
+      },
+      "builtin": {
+        "clock": "時鐘",
+        "nightstand": "床頭鐘",
+        "page": "前往第 {page} 頁",
+        "map": "地圖",
+        "energy": "能源",
+        "text": "範本",
+        "call": "通話",
+        "energy_today": "今日用電",
+        "solar_today": "今日太陽能",
+        "button": "按鈕"
+      },
+      "identify": {
+        "title": "這是 {name}",
+        "subtitle": "來自 Tessera 的識別"
+      },
+      "script_running": "執行中",
+      "states": {
+        "locking": "上鎖中",
+        "unlocking": "解鎖中",
+        "jammed": "卡住",
+        "buffering": "緩衝中",
+        "returning": "返回中",
+        "error": "錯誤",
+        "disarmed": "已解除",
+        "armed_home": "在家警戒",
+        "armed_away": "離家警戒",
+        "armed_night": "夜間警戒",
+        "armed_vacation": "度假警戒",
+        "armed": "已警戒",
+        "arming": "警戒中",
+        "pending": "等待中",
+        "triggered": "已觸發",
+        "active": "啟用中",
+        "up": "上",
+        "down": "下",
+        "unknown": "未知"
+      },
+      "history": {
+        "other": "其他"
+      },
+      "vacuum": {
+        "vacuum": "吸塵",
+        "vac_and_mop": "吸塵與拖地",
+        "vac_then_mop": "先吸再拖",
+        "mop": "拖地",
+        "custom": "自訂",
+        "smart": "智慧",
+        "min": "最小",
+        "slight": "微量",
+        "low": "低",
+        "mild": "輕度",
+        "medium": "中",
+        "moderate": "適中",
+        "standard": "標準",
+        "high": "高",
+        "intense": "強",
+        "extreme": "極強",
+        "ultra_high": "超高",
+        "silent": "靜音",
+        "gentle": "輕柔",
+        "strong": "強力",
+        "max_plus": "最大+",
+        "auto": "自動"
+      },
+      "map": {
+        "since_time": "自 {time}",
+        "battery": "電池"
+      },
+      "media": {
+        "playlist": "播放清單",
+        "album": "專輯",
+        "artist": "演出者",
+        "track": "歌曲",
+        "podcast": "Podcast",
+        "episode": "單集",
+        "channel": "頻道",
+        "genre": "類型",
+        "directory": "資料夾",
+        "music": "音樂"
+      },
+      "saver": {
+        "title": "螢幕保護程式",
+        "show": "待機時顯示",
+        "first": "優先顯示",
+        "face": "時鐘樣式",
+        "media_face": "音樂樣式",
+        "photos_face": "相片樣式",
+        "standard": "標準",
+        "kinds": {
+          "media": "正在播放的音樂",
+          "photos": "相片",
+          "camera": "攝影機",
+          "clock": "時鐘"
+        },
+        "faces": {
+          "digital": "數字",
+          "glass": "玻璃",
+          "classic": "經典",
+          "bauhaus": "包浩斯",
+          "stack": "堆疊",
+          "ring": "圓環",
+          "fan": "扇形",
+          "sun": "太陽",
+          "dots": "圓點",
+          "words": "文字",
+          "lcd": "LCD",
+          "wander": "漫遊時針",
+          "onedot": "單點",
+          "pride": "彩虹",
+          "sky": "天氣"
+        }
+      }
+    },
+    "labels": {
+      "built_into_screen": "螢幕內建",
+      "backgrounds": {
+        "auto": "預設",
+        "none": "無",
+        "red": "紅",
+        "orange": "橙",
+        "yellow": "黃",
+        "green": "綠",
+        "mint": "薄荷綠",
+        "blue": "藍",
+        "purple": "紫",
+        "pink": "粉紅",
+        "gray": "灰"
+      },
+      "controls": {
+        "none": "無",
+        "climate": {
+          "setpoint": "溫度 − / +",
+          "mode": "模式按鍵",
+          "setpoint_mode": "溫度 − / + 與模式按鍵"
+        },
+        "switch": {
+          "toggle": "開關"
+        },
+        "input_boolean": {
+          "toggle": "開關"
+        },
+        "automation": {
+          "toggle": "開關",
+          "run": "執行按鈕"
+        },
+        "light": {
+          "toggle": "開關",
+          "brightness": "亮度滑桿",
+          "presets": "預設",
+          "brightness_presets": "亮度滑桿與預設"
+        },
+        "fan": {
+          "toggle": "開關",
+          "speed": "風速滑桿"
+        },
+        "vacuum": {
+          "buttons": "開始、停止、回充",
+          "map": "地圖",
+          "rooms": "選擇房間",
+          "routines": "例行程序",
+          "map_rooms": "地圖與房間",
+          "floor": "地板",
+          "floor_wood": "木地板"
+        },
+        "cover": {
+          "buttons": "開啟、停止、關閉",
+          "position": "位置",
+          "tilt": "葉片傾斜",
+          "buttons_tilt": "開啟、停止、關閉與葉片傾斜",
+          "position_tilt": "位置與葉片傾斜"
+        },
+        "media_player": {
+          "volume": "音量與靜音",
+          "playback": "上一首、播放/暫停、下一首",
+          "volume_playback": "音量與上一首、播放/暫停、下一首"
+        },
+        "number": {
+          "stepper": "數值 − / +",
+          "slider": "滑桿"
+        },
+        "input_number": {
+          "stepper": "數值 − / +",
+          "slider": "滑桿"
+        },
+        "select": {
+          "stepper": "上一個 / 下一個選項"
+        },
+        "input_select": {
+          "stepper": "上一個 / 下一個選項"
+        },
+        "timer": {
+          "buttons": "開始/暫停與取消"
+        },
+        "scene": {
+          "run": "啟動按鈕"
+        },
+        "script": {
+          "run": "執行按鈕"
+        },
+        "button": {
+          "run": "按壓按鈕"
+        },
+        "input_button": {
+          "run": "按壓按鈕"
+        },
+        "remote": {
+          "toggle": "開關"
+        },
+        "humidifier": {
+          "setpoint": "濕度 − / +",
+          "slider": "濕度滑桿",
+          "mode": "模式按鍵",
+          "setpoint_mode": "濕度 − / + 與模式按鍵",
+          "toggle": "開關"
+        },
+        "water_heater": {
+          "setpoint": "溫度 − / +",
+          "mode": "模式按鍵",
+          "setpoint_mode": "溫度 − / + 與模式按鍵"
+        }
+      },
+      "top_bar": {
+        "builtin": {
+          "clock": "時間",
+          "analog": "指針時鐘",
+          "date": "日期",
+          "wifi": "Wi-Fi 訊號",
+          "link": "連線警告",
+          "battery": "電池"
+        },
+        "contents": {
+          "state": "狀態",
+          "last_changed": "最後變更",
+          "icon": "僅圖示"
+        },
+        "shows": {
+          "always": "一律",
+          "active": "僅在啟用時"
+        },
+        "suggestions": {
+          "temperature": "溫度",
+          "humidity": "濕度",
+          "power": "用電",
+          "motion": "最後移動",
+          "weather": "天氣",
+          "people_home": "在家人數",
+          "sun": "日出與日落",
+          "co2": "CO₂"
+        },
+        "wifi_contents": {
+          "icon": "僅圖示",
+          "percent": "百分比",
+          "dbm": "dBm"
+        },
+        "wifi_shows": {
+          "always": "一律",
+          "weak": "僅在訊號弱時"
+        },
+        "battery_contents": {
+          "icon": "僅圖示",
+          "percent": "百分比"
+        },
+        "plugin_contents": {
+          "all": "圖示與文字",
+          "icon": "僅圖示"
+        },
+        "battery_shows": {
+          "always": "一律",
+          "low": "僅在電量低時"
+        }
+      },
+      "extras": {
+        "microphone": {
+          "label": "麥克風",
+          "hint": "關閉後，所有會聆聽的功能都聽不到麥克風。螢幕重新啟動後會保留這個設定。"
+        },
+        "media_player": {
+          "label": "音量",
+          "hint": "螢幕說話和播放的音量：回應、廣播與音樂。與 Home Assistant 中這個螢幕的媒體播放器音量相同。"
+        },
+        "wake_when_moved": {
+          "label": "移動時喚醒",
+          "hint": "有人拿起、移動或敲螢幕時，它會從待機中醒來。感應的是螢幕本身，不是有人從旁邊走過。"
+        },
+        "tap_sound": {
+          "label": "觸控音效",
+          "hint": "螢幕偵測到點按或按鍵時發出短短的滴答聲。"
+        },
+        "greys": {
+          "label": "灰階",
+          "hint": "用四階灰色顯示，而不是黑白。看起來較柔和，但每次變更都要幾秒並讓整個面板閃一下，會自己變化的數值每分鐘才更新一次。關閉時，螢幕以黑白顯示，反應快速。"
+        },
+        "backlight_pwm": {
+          "label": "背光 PWM",
+          "hint": "背光為了調暗而開關的速度。150 Hz 可以讓這款板子每一台都調暗，但有些在 20 kHz 以下會有嗡嗡聲：有嗡嗡聲就選 20 kHz；20 kHz 調暗不均勻時選 15 kHz。"
+        },
+        "dimmest_level": {
+          "label": "最低亮度",
+          "hint": "背光最低能到的亮度，以全亮的百分比表示。螢幕在最低亮度時全黑或閃爍，就調高它。"
+        },
+        "microphone_gain": {
+          "label": "麥克風增益",
+          "hint": "類比麥克風增益。從 30 dB 開始；播放參考增益固定不變。"
+        },
+        "automatic_gain": {
+          "label": "自動增益",
+          "hint": "讓麥克風編解碼器自動調整錄音音量，與回音消除無關。"
+        },
+        "call_ringtone": {
+          "label": "來電鈴聲",
+          "hint": "關閉時，來電會點亮螢幕並顯示來電者，但不會發出聲音。"
+        },
+        "do_not_disturb": {
+          "label": "勿擾",
+          "hint": "開啟時，打給這個螢幕的通話會立刻被拒絕，來電者會看到原因。門鈴仍會響。"
+        },
+        "call_voice_switching": {
+          "label": "通話語音切換",
+          "hint": "開啟時，聆聽方的麥克風會靜音，聲音才不會變成回音。關閉時雙方可以同時說話。通話中的小按鍵可以只改這通電話。"
+        },
+        "echo_cancellation": {
+          "label": "回音消除",
+          "hint": "降低麥克風收到的螢幕喇叭聲。關閉時略過消除，不會停用麥克風或全雙工音訊。需要 AEC 傳輸。"
+        },
+        "volume": {
+          "label": "音量",
+          "hint": "蜂鳴器的音量：門鈴聲、警示聲與外掛的聲音。螢幕重新啟動後會保留這個設定。"
+        }
+      }
+    },
+    "errors": {
+      "layout": {
+        "text_not_built": "這個螢幕的韌體沒有範本磚塊：需要 8 MB 以上 flash 的螢幕。",
+        "todo_not_built": "這個螢幕的韌體沒有待辦事項磚塊：需要 8 MB 以上 flash 的螢幕。",
+        "call_not_built": "這個螢幕的韌體沒有通話磚塊：需要能顯示即時影像、有麥克風和喇叭的螢幕。"
+      }
+    },
+    "status": {
+      "first_tiles": "選擇你的第一批磚塊",
+      "saved": "已儲存，等待同步",
+      "applying": "套用版面中",
+      "applied": "版面已套用",
+      "firmware_needed": "版面已儲存；這些磚塊需要韌體 {version} 以上",
+      "not_built": "版面已儲存；這個螢幕的韌體無法顯示其中部分磚塊",
+      "too_large": "版面已儲存；內容太大，無法一次傳給螢幕，請移除幾個磚塊",
+      "sent": "已傳送到 Home Assistant",
+      "offline": "螢幕離線；變更已儲存",
+      "retrying": "傳送失敗，自動重試中",
+      "screen": {
+        "synced": "已同步",
+        "loading_tiles": "載入磚塊中",
+        "layout_received": "已收到版面",
+        "resend_needed": "需要重新傳送",
+        "ready": "可以設定磚塊",
+        "error": "錯誤：{reason}"
+      }
+    },
+    "notify": {
+      "update_stopped": "自動更新在 {name} 停止：{reason} 其餘螢幕未變動。",
+      "plugin_failed": "{names} 無法在 {screen} 上編譯：{reason} 螢幕仍執行原本的韌體。開啟 Tessera 的螢幕「外掛」分頁查看原因與紀錄。",
+      "updates": "你的螢幕有可用的更新。開啟 Tessera 安裝。",
+      "updates_firmware": "韌體 {version}",
+      "plugin_waits": "{names} 已為 {screen} 編譯好，但連不到 {screen}。螢幕重新上線後會自動安裝。"
+    },
+    "updates": {
+      "offline": "螢幕離線；下次再試。",
+      "unknown_target": "不知道設定檔或 IP 位址；請手動更新這個螢幕。",
+      "build_failed": "編譯或安裝失敗；請看「韌體與 USB」中的紀錄。",
+      "plugin_update_needed": "{name} 無法搭配這個韌體編譯。請在「外掛」頁把 {name} 更新到 {version}，再更新一次螢幕。",
+      "plugin_failed": "{name} {version} 無法搭配這個韌體編譯，目前也沒有較新的版本。請在「外掛」頁移除 {name}，不含它更新螢幕；詳見「韌體與 USB」中的紀錄。",
+      "build_memory": "記憶體不足，無法編譯韌體：需要約 {need} 可用，目前只有 {free}。請暫停幾個附加元件或增加主機記憶體；詳見「韌體與 USB」。",
+      "build_memory_limit": "記憶體不足，即使一次只用一個編譯器也無法編譯韌體。請暫停幾個附加元件或增加主機記憶體；詳見「韌體與 USB」。",
+      "no_report": "螢幕沒有回報韌體 {version}；請檢查螢幕。",
+      "dropped_off": "更新後螢幕斷線；請檢查螢幕。",
+      "updated": "已更新到韌體 {version}。",
+      "round_stopped": "未更新：這一輪前面的螢幕檢查失敗，所以停止了。"
+    }
+  },
   "editor": {}
 }
