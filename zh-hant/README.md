@@ -98,6 +98,35 @@ add-on 裡按「更新」。
 - GitHub：push 到 `zh-hant` 會觸發 `.github/workflows/prebuilt.yml`，在 release `prebuilt` 上傳每塊板子的
   `<board>.bin.gz` 與 `zh-hant.json` manifest。
 
+### 發佈前在區網測試（不 push、不建 release）
+
+GitHub 上還沒有東西時，HA 加不了這個倉庫，所以先把 add-on 當「本機附加元件」裝，並讓 quick start 改讀區網上的檔案。
+add-on 多了一個選填設定 `prebuilt_source`（留空照舊讀 GitHub；環境變數 `ESP_SCREENS_PREBUILT` 優先於它）。
+
+1. 測試檔在 Mac 的 `local-test/tessera-prebuilt/`：`zh-hant.json`（manifest）和 `zh-hant-<commit>-guition.bin.gz`
+   （只有 Guition 4848S040，其他板子標 failed）。重產方式：
+   `tools/prebuilt.py manifest zh-hant "$(git rev-parse HEAD)" local-test/tessera-prebuilt/zh-hant.json --built .prebuilt/out`，
+   再把 `.prebuilt/out/guition.bin.gz` 複製成 manifest 裡 `file` 寫的檔名。
+2. 用 Samba（或 SSH）把整個 `local-test/tessera-prebuilt` 資料夾放到 HA 的 `config/www/tessera-prebuilt`。
+   第一次建立 `www` 資料夾後要重新啟動 Home Assistant，`/local/` 才會生效。
+   瀏覽器開 `http://<HA 的 IP>:8123/local/tessera-prebuilt/zh-hant.json` 看得到內容就對了。
+3. 把 `screen_manager` 整個資料夾複製到 HA 的 `addons/tessera_zh_hant/`（Samba 的 addons 分享）。
+4. 先「停止」原本上游的 Tessera Screen Manager：兩個都要用 8098 埠，同時開第二個會起不來。原本的螢幕不受影響。
+5. 「設定 → 附加元件 → 附加元件商店」右上角選單「檢查更新」，「本機附加元件」出現 Tessera Screen Manager，安裝
+   （在 HA 上建置映像，可能要十幾分鐘）。
+6. 在它的「設定」分頁填 `prebuilt_source`：`http://homeassistant:8123/local/tessera-prebuilt`，儲存後啟動。
+   （Mac 上用 `python3 -m http.server 8765 --directory local-test/tessera-prebuilt` 也行，網址填 `http://<Mac 的 IP>:8765`。）
+7. 開 add-on 介面，語言選正體中文，新增螢幕選 Guition 4848S040，應該看到 quick start 可選。用 USB 燒錄時，瀏覽器要是
+   https 開的 Home Assistant（例如 Nabu Casa 網址），或把螢幕插在 HA 主機上。
+8. 測完：停止本機版、啟動原本的上游版即可回復。
+
+不 push 時測不到：
+
+- 之後任何「在家編譯」都會失敗：韌體更新、加外掛、加圖示、改格線後重編、分割區表更新，因為套件要從
+  GitHub 上 fork 的 `zh-hant` 分支取，現在那裡沒有。quick start 本身不需要編譯，所以不受影響；測試期間 App 提示更新先別按。
+- 用倉庫網址安裝時的頻道判斷（slug 雜湊 `c5d72b79` → zh-hant）；本機版沒有頻道，靠 `prebuilt_source` 開啟 quick start。
+- GitHub Actions 自動建置與 release `prebuilt` 上傳；Guition 以外板子的通用韌體（本機只編了 Guition）。
+
 推上去之後：
 
 0. Home Assistant 只讀倉庫的預設分支：在 fork 的 GitHub「Settings → General → Default branch」改成 `zh-hant`
