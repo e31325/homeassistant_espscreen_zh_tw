@@ -64,7 +64,7 @@ substitutions:
   ## DIM settings
   AUTO_DIM: "true"                                 # true = enable auto dimming
   AUTO_DIM_TIMEOUT: "600"                           # seconds after last touch
-  MAX_BRIGHTNESS: "100"                            # backlight brightness in percent
+  MAX_BRIGHTNESS: "80"                             # backlight brightness in percent (zh-hant fork: 80, not 100)
   DIM_BRIGHTNESS: "20"                             # dimmed backlight brightness in percent
   NIGHT_MODE: "true"                               # true = use separate dim level at night
   NIGHT_START_HOUR: "22"                           # 0-23

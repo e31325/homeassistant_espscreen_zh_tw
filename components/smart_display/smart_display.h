@@ -10,6 +10,7 @@
 #include "app_answer.h"
 #include "storage_hello.h"
 #include "audio_owner.h"
+#include "wifi_setup.h"
 #include "esphome/components/text/text.h"
 #include "esphome/core/component.h"
 namespace esphome::smart_display {
@@ -27,7 +28,10 @@ class DashboardInbox : public text::Text, public Component {
     runtime_tiles::storage_boot();  // what the app hears of a card that comes or goes (storage_link.h)
     this->publish_state("Ready for tile configuration");
   }
-  void loop() override { heap_watch::tick(millis()); }
+  void loop() override {
+    heap_watch::tick(millis());
+    wifi_setup::tick(millis());  // zh-hant fork: Wi-Fi on the glass for a screen without a passport
+  }
   // Every log subscriber asks for the config dump: the records of the previous boot go to each of them.
   void dump_config() override {
     loop_record::report();

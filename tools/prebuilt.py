@@ -97,6 +97,12 @@ def profile(variant, branch):
     board, parts = variants()[variant]
     shape = shapes()[board]
     text = (REPO / f'checkout/{board}.yaml').read_text()
+    # zh-hant fork: the API starts without a key. A passport gives it one at the start (passport.cpp); a screen set up
+    # on the glass gets one from Tessera when a person adds it (ESPHome's provisioning).
+    keyed = '  encryption:\n    key: !secret api_encryption_key\n'
+    if keyed not in text:
+        sys.exit(f'checkout/{board}.yaml names its API key in another way than this tool expects')
+    text = text.replace(keyed, '  encryption: {}\n')
     for name, value in PLACEHOLDERS.items():
         text = text.replace(f'!secret {name}', json.dumps(value))
     if '!secret' in text:

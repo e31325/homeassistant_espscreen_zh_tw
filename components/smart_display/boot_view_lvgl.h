@@ -471,7 +471,9 @@ inline std::string screen_name() {
 }
 
 inline BootView boot_view(uint32_t now) {
-  if (passport::missing()) {  // a prebuilt firmware written without its passport: only a cable helps
+  // A prebuilt firmware written without its passport: only a cable helped, before the zh-hant fork set such a screen up
+  // on the glass (wifi_setup.h), whose page lies over this one until it has a network.
+  if (passport::missing() && !wifi_setup::on_glass()) {
     BootView view;
     view.title = tr(txt::status_wifi_problem);
     view.hint = tr(txt::status_wifi_usb);

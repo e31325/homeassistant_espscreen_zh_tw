@@ -10,12 +10,31 @@
 #include <esp_random.h>
 
 #include "esphome/core/application.h"
+#include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 #include "screen_text.h"
+#include "wifi_setup.h"
 
 namespace passport {
 namespace {
 constexpr const char *TAG = "passport";
+// zh-hant fork: the language of a screen set up on the glass, which has no passport to say one.
+constexpr const char *GLASS_LANGUAGE = "zh-Hant";
+
+#ifdef USE_WIFI_AP
+// A screen set up on the glass opens no hotspot (its password would be the same on every screen of this firmware). The
+// hotspot is in the build for screens with a passport, and ESPHome has no call that takes it away again, so the flag
+// that says there is one is reached here the one way C++ allows for a member it keeps to itself: through the address
+// taken in an explicit instantiation, where access is not checked.
+template<typename Tag, typename Tag::type Member> struct Reach {
+  friend typename Tag::type grab(Tag) { return Member; }
+};
+struct HasAp {
+  using type = bool esphome::wifi::WiFiComponent::*;
+  friend type grab(HasAp);
+};
+template struct Reach<HasAp, &esphome::wifi::WiFiComponent::has_ap_>;
+#endif
 
 Passport read() {
   auto *block = new uint8_t[SIZE];
@@ -46,24 +65,35 @@ bool speaks(const char *code) {
 void apply(esphome::wifi::WiFiComponent *wifi, esphome::api::APIServer *api, esphome::ESPHomeOTAComponent *ota) {
   Passport &own = kept();
   if (!own.valid) {
-    // The placeholders are in a firmware anyone can download, so they never guard a screen: keys nobody knows, and no
-    // network at all, not even the hotspot.
+    // zh-hant fork: no passport is one fixed firmware set up on the glass (wifi_setup.h). The update keys stay ones
+    // nobody knows; the API starts without a key (or with the one Tessera gave it before, which ESPHome kept), so
+    // Tessera can give it one when a person adds the screen.
     esp_fill_random(own.api_key, sizeof(own.api_key));
     char password[2 * 16 + 1];
     uint8_t random[16];
     esp_fill_random(random, sizeof(random));
     for (size_t i = 0; i < sizeof(random); ++i) snprintf(password + 2 * i, 3, "%02x", random[i]);
     own.ota_password = password;
+    ota->set_noise_psk(own.api_key);
+    ota->set_auth_password(own.ota_password);
     wifi->clear_sta();
-    wifi->set_enable_on_boot(false);
+#ifdef USE_WIFI_AP
+    wifi->*grab(HasAp{}) = false;
+#endif
+    uint8_t mac[6];
+    esphome::get_mac_address_raw(mac);
+    own.name = "tessera-" + wifi_setup::suffix(mac, false);
+    own.friendly_name = std::string("\u89f8\u63a7\u87a2\u5e55 ") + wifi_setup::suffix(mac, true);  // 觸控螢幕
+    esphome::App.pre_setup(own.name.c_str(), own.name.size(), own.friendly_name.c_str(), own.friendly_name.size());
+    screen_text::choose(GLASS_LANGUAGE);
+    own.language = GLASS_LANGUAGE;
+    wifi_setup::begin();
+    ESP_LOGI(TAG, "No passport: this screen is %s, set up on the glass", own.name.c_str());
+    return;
   }
   api->set_noise_psk(own.api_key);
   ota->set_noise_psk(own.api_key);
   ota->set_auth_password(own.ota_password);
-  if (!own.valid) {
-    ESP_LOGE(TAG, "This screen has no passport: install it again over USB");
-    return;
-  }
   // The name a second time: the generated setup() gave the build's. Its other work (this task's watchdog) is done
   // already.
   esphome::App.pre_setup(own.name.c_str(), own.name.size(), own.friendly_name.c_str(), own.friendly_name.size());

@@ -7,6 +7,7 @@ import re
 
 from aiohttp import ClientError
 
+import glass_screens
 import ha_pairing
 import screen_rooms
 from core import entity_slug, inbox_prefix, NAME_TILE_SETTINGS
@@ -20,6 +21,8 @@ class Pairing:
     def boot_pairing(self):
         # Screens this app made, added to Home Assistant with their actions allowed once it finds them (app 0.4.73).
         self.pairing = ha_pairing.Pairing()
+        # zh-hant fork: screens set up on the glass that New screen → Find screens added, with the keys it gave them.
+        self.glass = glass_screens.GlassScreens(self.path.parent / 'glass-screens.json')
         self._pairing_trouble = None
         # The room New screen asked for, until Home Assistant has the screen.
         self.rooms = screen_rooms.ScreenRooms(self.path.parent / 'screen-rooms.json')
@@ -141,6 +144,8 @@ class Pairing:
         ours = {meta['node']: {'api_key': meta['api_key'], 'friendly': meta.get('friendly') or meta['node'], 'installed': file in installed}
                 for file, meta in self.firmware.profile_names().items()
                 if meta.get('screen') and meta.get('node') and ha_pairing.usable_key(meta.get('api_key'))}
+        for node, meta in self.glass.ours().items():
+            ours.setdefault(node, meta)
         await self.pairing.run(self.ha, ours, self.screens())
 
     async def settle_rooms(self):

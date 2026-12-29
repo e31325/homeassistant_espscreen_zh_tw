@@ -134,7 +134,16 @@
       "no_answer_title": "No answer from Home Assistant",
       "no_answer_text": "Often this screen may not perform actions yet. Turn that on in Home Assistant: ESPHome > this screen > Configure.",
       "logbook_tile": "operated on {screen}, page {page}, tile {tile}",
-      "logbook_page": "operated on {screen}, page {page}"
+      "logbook_page": "operated on {screen}, page {page}",
+      "wifi_setup_title": "Connect to Wi-Fi",
+      "wifi_setup_pick": "Choose the network this screen should join.",
+      "wifi_setup_scanning": "Looking for networks...",
+      "wifi_setup_rescan": "Scan again",
+      "wifi_setup_back": "Back",
+      "wifi_setup_open": "Open",
+      "wifi_setup_password": "Type the password of {name}.",
+      "wifi_setup_joining": "Connecting to {name}...",
+      "wifi_setup_failed": "Could not connect to {name}. Check the password, or choose another network."
     },
     "preparing": {
       "default": "Arranging your tiles",
@@ -4192,6 +4201,18 @@
         "helper_title": "Your screen isn't in the list?",
         "helper_text": "The board helper lets you make it work together with an AI such as Claude Code. It finds out how your board is wired and tests it with you over USB. You can use the result here or send it to someone.",
         "helper_button": "Download the board helper"
+      },
+      "glass": {
+        "title": "Screens on your network",
+        "lead": "A screen with the ready-made firmware chooses its Wi-Fi on its own glass. Once it is connected it shows up here.",
+        "looking": "Looking for screens...",
+        "none": "No new screens on the network yet. Turn the screen on and choose its Wi-Fi on the screen.",
+        "add": "Add",
+        "unknown_model": "Screen",
+        "unreachable": "Model unknown (the app cannot reach it)",
+        "added": "{name} is added. It appears in the screen list in a moment.",
+        "adding": "{name} has its key. Home Assistant adds it as soon as it finds it.",
+        "failed": "Could not add {name}: {why}"
       }
     },
     "alerts": {

@@ -12,6 +12,7 @@ import { injectInstaller } from "../../composables/useInstaller";
 import { t } from "../../i18n";
 import DeviceArt from "../DeviceArt.vue";
 import OwnBoard from "../OwnBoard.vue";
+import GlassFound from "./GlassFound.vue";
 import Icon from "../ui/Icon.vue";
 
 const install = injectInstaller();
@@ -54,6 +55,7 @@ const codes = computed(() => [...new Map(shops.value.filter((shop) => shop.code)
 
 <template>
   <section v-if="!install.browse" class="ob-step pick" data-step="board">
+    <GlassFound />
     <h1 id="install-title">{{ t("editor.installer.pick_title") }}</h1>
     <p class="ob-lead">{{ t("editor.installer.flow.pick_lead") }}</p>
     <fieldset class="ob-cards" :style="{ '--cards': all.recommended.length }">

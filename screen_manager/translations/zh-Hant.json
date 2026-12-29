@@ -134,7 +134,16 @@
       "no_answer_title": "Home Assistant 沒有回應",
       "no_answer_text": "通常是這個螢幕還不能執行動作。請在 Home Assistant 開啟：ESPHome > 這個螢幕 > 設定。",
       "logbook_tile": "在 {screen} 第 {page} 頁第 {tile} 個磚塊操作",
-      "logbook_page": "在 {screen} 第 {page} 頁操作"
+      "logbook_page": "在 {screen} 第 {page} 頁操作",
+      "wifi_setup_title": "連接 Wi-Fi",
+      "wifi_setup_pick": "選擇這個螢幕要連線的網路。",
+      "wifi_setup_scanning": "正在尋找網路...",
+      "wifi_setup_rescan": "重新掃描",
+      "wifi_setup_back": "返回",
+      "wifi_setup_open": "未加密",
+      "wifi_setup_password": "輸入「{name}」的密碼。",
+      "wifi_setup_joining": "正在連線到「{name}」...",
+      "wifi_setup_failed": "無法連上「{name}」。請確認密碼，或選擇其他網路。"
     },
     "preparing": {
       "default": "正在排列你的磚塊",
@@ -4192,6 +4201,18 @@
         "helper_title": "清單中沒有你的螢幕？",
         "helper_text": "板子助手讓你和 Claude Code 這類 AI 一起讓它運作。它會找出你的板子怎麼接線，並透過 USB 和你一起測試。結果可以在這裡使用，或分享給別人。",
         "helper_button": "下載板子助手"
+      },
+      "glass": {
+        "title": "網路上的螢幕",
+        "lead": "使用通用韌體的螢幕會在螢幕上自己選擇 Wi-Fi，連上後就會出現在這裡。",
+        "looking": "正在尋找螢幕…",
+        "none": "網路上還沒有新的螢幕。請打開螢幕電源，在螢幕上選擇 Wi-Fi。",
+        "add": "加入",
+        "unknown_model": "螢幕",
+        "unreachable": "型號不明（App 連不到它）",
+        "added": "已加入「{name}」，稍後會出現在螢幕清單。",
+        "adding": "「{name}」已設定金鑰，Home Assistant 找到它後就會加入。",
+        "failed": "無法加入「{name}」：{why}"
       }
     },
     "alerts": {

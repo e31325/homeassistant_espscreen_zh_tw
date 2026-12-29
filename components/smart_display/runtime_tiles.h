@@ -92,6 +92,7 @@ inline Text of(const char *text) { return Text(esphome::StringRef(text)); }
 #include "tile_face.h"
 #include "wifi_status.h"
 #include "passport.h"
+#include "wifi_setup.h"
 #include "ota_status.h"
 #include "picture_store.h"
 #include "picture_loader.h"

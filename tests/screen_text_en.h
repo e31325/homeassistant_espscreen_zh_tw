@@ -3,7 +3,7 @@
 #pragma once
 #include "components/smart_display/screen_text.h"
 
-static_assert(screen_text::KEYS_HASH == 0x8E046794u && screen_text::KEY_COUNT == 688,
+static_assert(screen_text::KEYS_HASH == 0x12B7C7EFu && screen_text::KEY_COUNT == 697,
               "screen_text_keys.h does not match screen_manager/translations/en.json: run tools/i18n.py header");
 const char *const screen_text::TABLE[] = {
     ".",
@@ -114,6 +114,15 @@ const char *const screen_text::TABLE[] = {
     "Often this screen may not perform actions yet. Turn that on in Home Assistant: ESPHome > this screen > Configure.",
     "operated on {screen}, page {page}, tile {tile}",
     "operated on {screen}, page {page}",
+    "Connect to Wi-Fi",
+    "Choose the network this screen should join.",
+    "Looking for networks...",
+    "Scan again",
+    "Back",
+    "Open",
+    "Type the password of {name}.",
+    "Connecting to {name}...",
+    "Could not connect to {name}. Check the password, or choose another network.",
     "Arranging your tiles",
     "Peeking at your lights",
     "Dusting off the album covers",

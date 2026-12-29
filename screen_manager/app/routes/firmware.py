@@ -34,6 +34,8 @@ class Firmware(Controller):
             web.delete('/api/firmware/profiles/{file}', self.forget),
             web.post('/api/firmware/profiles', self.create),
             web.put('/api/firmware/wifi', self.wifi),
+            web.get('/api/glass/found', self.glass_found),
+            web.post('/api/glass/add', self.glass_add),
         ]
 
     async def status(self, request):
@@ -129,6 +131,21 @@ class Firmware(Controller):
                 except Exception as error:  # noqa: BLE001 - the screen is made without them; its card suggests them again
                     LOG.warning('The plugins chosen for %s did not go into its first build: %s', made['file'], error)
         return web.json_response(self.manager.firmware.install(data, prepared=prepared))
+
+    async def glass_found(self, request):
+        """zh-hant fork, New screen → Find screens: the screens set up on their own glass that Home Assistant found and
+        has not added, with the board each says it is (glass_screens.py)."""
+        return web.json_response({'screens': await self.manager.glass.found(self.manager.ha)})
+
+    async def glass_add(self, request):
+        """zh-hant fork: one of those screens gets its key and goes into Home Assistant, in the room asked for."""
+        data = await request.json()
+        if not isinstance(data, dict) or not isinstance(data.get('node'), str):
+            raise ValueError(t('addon.errors.invalid_input'))
+        added = await self.manager.glass.add(self.manager.ha, data['node'])
+        if data.get('area'):
+            self.manager.rooms.ask(data['node'], data['area'])
+        return web.json_response(added)
 
     async def prebuilt(self, request):
         """New screen's question how the firmware is made: whether GitHub has it ready for this board, with the parts

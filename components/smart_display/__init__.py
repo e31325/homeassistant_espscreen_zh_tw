@@ -128,6 +128,11 @@ async def to_code(config):
         language, code = wanted, screen_text_gen.host_definitions()
         for flag in ("-DUSE_PASSPORT", "-DSCREEN_TEXT_LANGUAGES"):
             cg.add_build_flag(flag)
+        # zh-hant fork: a screen without a passport lists the networks it hears (wifi_setup.cpp).
+        from esphome.components import wifi as wifi_component
+
+        wifi_component.request_wifi_scan_results_listener()
+        wifi_component.request_wifi_scan_results()
         CORE.add_job(_passport_job())
     else:
         language, code = screen_text_gen.definitions(wanted)
