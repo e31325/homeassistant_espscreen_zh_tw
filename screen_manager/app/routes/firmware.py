@@ -156,9 +156,9 @@ class Firmware(Controller):
         return updates.view(self.manager.screens(), getattr(ha, 'registry', []), getattr(ha, 'states', {}))
 
     async def glass_updates(self, request):
-        """zh-hant fork: the newest build of the fixed firmware and which screens set up on the glass run an older one
-        (glass_screens.GlassUpdates). `?again=1` reads the newest build again at once."""
-        await self.manager.glass_updates.newest(again=request.query.get('again') == '1')
+        """zh-hant fork: the newest build of the fixed firmware of each board, and which screens set up on the glass run
+        an older one (glass_screens.GlassUpdates). `?again=1` reads the newest builds again at once."""
+        await self.manager.glass_updates.look(self.manager.screens(), again=request.query.get('again') == '1')
         return web.json_response(self._glass_view())
 
     async def glass_update(self, request):
@@ -168,8 +168,9 @@ class Firmware(Controller):
         screen = next((s for s in self.manager.screens() if node and s.get('node') == node), None)
         if screen is None:
             raise ValueError(t('addon.errors.invalid_input'))
-        await self.manager.glass_updates.newest()
-        self.manager.glass_updates.start(node, screen, screen.get('ip'))
+        updates = self.manager.glass_updates
+        await updates.newest(updates.board_of(screen))
+        updates.start(node, screen, screen.get('ip'))
         return web.json_response(self._glass_view())
 
     async def prebuilt(self, request):

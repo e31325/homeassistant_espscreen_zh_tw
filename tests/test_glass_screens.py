@@ -100,9 +100,10 @@ class Updates(unittest.TestCase):
         self.glass = glass_screens.GlassScreens(root / 'glass-screens.json')
         self.glass.kept = {'tessera-83e850': {'api_key': base64.b64encode(bytes(32)).decode(), 'friendly': 'x'}}
         self.updates = glass_screens.GlassUpdates(self.glass, root, source='http://test/glass')
-        self.updates.latest = {'build': '261230.1', 'notes': 'n', 'source': 'http://test/glass',
-                               'ota': {'file': 'a.ota.bin', 'sha256': 'x'}}
-        self.screens = [{'node': 'tessera-83e850', 'device_id': 'd1', 'id': 's1', 'name': '觸控螢幕', 'online': True},
+        self.updates.latest = {'guition': {'build': '261230.1', 'notes': 'n', 'source': 'http://test/glass',
+                                           'ota': {'file': 'a.ota.bin', 'sha256': 'x'}}}
+        self.screens = [{'node': 'tessera-83e850', 'device_id': 'd1', 'id': 's1', 'name': '觸控螢幕', 'online': True,
+                         'board': 'guition'},
                         {'node': 'kitchen', 'device_id': 'd2', 'id': 's2', 'name': 'k', 'online': True}]
         self.registry = [{'device_id': 'd1', 'original_name': 'Screen build', 'entity_id': 'text_sensor.b'}]
 
@@ -119,7 +120,7 @@ class Updates(unittest.TestCase):
         image.write_bytes(b'x')
         ota = mock.Mock(return_value=(0, None))
         fake = mock.Mock(run_ota=ota)
-        with mock.patch.object(self.updates, 'newest', mock.AsyncMock(return_value=self.updates.latest)), \
+        with mock.patch.object(self.updates, 'newest', mock.AsyncMock(return_value=self.updates.latest['guition'])), \
                 mock.patch.object(self.updates, 'image', mock.AsyncMock(return_value=image)), \
                 mock.patch.dict(sys.modules, {'esphome.espota2': fake, 'esphome': mock.Mock(espota2=fake)}):
             async def go():
@@ -136,7 +137,7 @@ class Updates(unittest.TestCase):
 
     def test_a_refused_upload_fails_and_says_so(self):
         fake = mock.Mock(run_ota=mock.Mock(return_value=(1, None)))
-        with mock.patch.object(self.updates, 'newest', mock.AsyncMock(return_value=self.updates.latest)), \
+        with mock.patch.object(self.updates, 'newest', mock.AsyncMock(return_value=self.updates.latest['guition'])), \
                 mock.patch.object(self.updates, 'image', mock.AsyncMock(return_value=Path('x'))), \
                 mock.patch.dict(sys.modules, {'esphome.espota2': fake, 'esphome': mock.Mock(espota2=fake)}):
             async def go():
@@ -149,6 +150,35 @@ class Updates(unittest.TestCase):
     def test_refuses_a_screen_it_did_not_add(self):
         with self.assertRaises(ValueError):
             self.updates.start('kitchen', self.screens[1], None)
+
+    def test_each_board_follows_its_own_build(self):
+        # zh-hant fork, more than one board: a screen is offered its own board's build, and a board with no release none.
+        self.glass.kept.update({'tessera-aaaaaa': {'api_key': base64.b64encode(bytes(32)).decode(), 'board': 'waveshare7'},
+                                'tessera-bbbbbb': {'api_key': base64.b64encode(bytes(32)).decode()}})
+        self.updates.latest['waveshare7'] = {'build': '261231.2', 'ota': {'file': 'b.ota.bin', 'sha256': 'y'},
+                                             'source': 'http://test/glass'}
+        screens = [self.screens[0], {'node': 'tessera-aaaaaa', 'device_id': 'd3', 'online': True, 'board': 'unknown'},
+                   {'node': 'tessera-bbbbbb', 'device_id': 'd4', 'online': True, 'board': 'cyd'}]
+        view = self.updates.view(screens, self.registry, {'text_sensor.b': {'state': '261230.1'}})
+        rows = {row['node']: row for row in view['screens']}
+        self.assertEqual((rows['tessera-83e850']['board'], rows['tessera-83e850']['due']), ('guition', False))
+        # Offline, it says no board: the one it said when it was added counts.
+        self.assertEqual((rows['tessera-aaaaaa']['board'], rows['tessera-aaaaaa']['due']), ('waveshare7', True))
+        self.assertEqual(rows['tessera-aaaaaa']['latest']['build'], '261231.2')
+        self.assertEqual((rows['tessera-bbbbbb']['due'], rows['tessera-bbbbbb']['latest']), (False, None))
+
+    def test_reads_the_json_of_each_board_once(self):
+        asked = []
+
+        async def newest(board, again=False):
+            asked.append(board)
+        self.glass.kept['tessera-aaaaaa'] = {'api_key': base64.b64encode(bytes(32)).decode(), 'board': 'waveshare7'}
+        screens = [self.screens[0], self.screens[1], {'node': 'tessera-aaaaaa', 'board': 'waveshare7'},
+                   {'node': 'tessera-83e850', 'board': 'guition'}]
+        with mock.patch.object(self.updates, 'newest', newest):
+            asyncio.run(self.updates.look(screens))
+        self.assertEqual(asked, ['guition', 'waveshare7'])
+        self.assertIsNone(asyncio.run(self.updates.newest('../etc')), 'only a board key is asked for')
 
 
 
@@ -181,8 +211,8 @@ class KeyFromHomeAssistant(unittest.TestCase):
 
     def test_offers_the_update_to_a_screen_only_home_assistant_knows(self):
         updates = glass_screens.GlassUpdates(self.glass, self.root, source='http://test/glass')
-        updates.latest = {'build': '261229.2', 'ota': {'file': 'a.ota.bin', 'sha256': 'x'}, 'source': 'http://test/glass'}
-        screens = [{'node': 'tessera-83e850', 'device_id': 'd1', 'online': True},
+        updates.latest = {'guition': {'build': '261229.2', 'ota': {'file': 'a.ota.bin', 'sha256': 'x'}, 'source': 'http://test/glass'}}
+        screens = [{'node': 'tessera-83e850', 'device_id': 'd1', 'online': True, 'board': 'guition'},
                    {'node': 'tessera-cccccc', 'device_id': 'd2', 'online': True}]
         view = updates.view(screens, [], {})
         self.assertEqual([(s['node'], s['due']) for s in view['screens']], [('tessera-83e850', True)])

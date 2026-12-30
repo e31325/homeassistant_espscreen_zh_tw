@@ -80,13 +80,27 @@ def ahead_of(tile):
     return value if isinstance(value, int) and 1 <= value <= AHEAD_MAX else AHEAD_DEFAULT
 
 
-def window(today, ahead):
-    """(first day, day after the last) to ask for: from the Monday of this week (the week view shows the days before
-    today), through `ahead` days, and the whole month glance: six weeks from the Monday on or before the 1st."""
+def week_back(day):
+    """Days from the first day of `day`'s week to it. A screen of this zh-hant fork starts its weeks on Sunday, one of
+    the original on Monday (calendar_card.h Words::week_first): the further back of the two, so either finds its days."""
+    return max(day.weekday(), (day.weekday() + 1) % 7)
+
+
+def glance_days(today):
+    """(first day, days) of the month glance: six weeks from the Sunday or the Monday on or before the 1st, whichever
+    comes first, through the later of their ends (42 or 43 days)."""
     first = today.replace(day=1)
-    glance = first - timedelta(days=first.weekday())
-    start = min(today - timedelta(days=today.weekday()), glance)
-    end = max(today + timedelta(days=ahead + 1), glance + timedelta(days=42))
+    monday, sunday = first - timedelta(days=first.weekday()), first - timedelta(days=(first.weekday() + 1) % 7)
+    start = min(monday, sunday)
+    return start, (max(monday, sunday) + timedelta(days=42) - start).days
+
+
+def window(today, ahead):
+    """(first day, day after the last) to ask for: from the first day of this week (the week view shows the days
+    before today), through `ahead` days, and the whole month glance (glance_days)."""
+    glance, days = glance_days(today)
+    start = min(today - timedelta(days=week_back(today)), glance)
+    end = max(today + timedelta(days=ahead + 1), glance + timedelta(days=days))
     return start, end
 
 
@@ -206,9 +220,9 @@ class Card:
         self.today, self.ahead = now.date(), ahead_of(tile)
         self.midnight = datetime.combine(self.today, day_time(0, 0), tzinfo=now.tzinfo)
         self.calendars = calendars_of(tile)
-        # The month glance: six weeks from the Monday on or before the 1st, a bit a calendar for each day.
-        first = self.today.replace(day=1)
-        self.glance_start, self.glance = first - timedelta(days=first.weekday()), [0] * 42
+        # The month glance: six weeks from the Sunday or Monday on or before the 1st, a bit a calendar for each day.
+        self.glance_start, days = glance_days(self.today)
+        self.glance = [0] * days
 
     def message(self, fetched, states, entries):
         """Today, the calendars' colours and names, the events its choices let through, how many did not fit, the notes
@@ -216,7 +230,7 @@ class Card:
         rows = self.in_reach(self.rows(fetched))
         focus = self.focus(rows)
         data = {'d': [self.today.year, self.today.month, self.today.day, self.today.weekday()],
-                'r': [-self.today.weekday(), self.ahead], 'c': self.names(states, entries),
+                'r': [-week_back(self.today), self.ahead], 'c': self.names(states, entries),
                 'e': [], 'm': 0, 'n': focus['n'] if focus else '', 'g': [(self.glance_start - self.today).days, self.glance]}
         if book := booking(self.tile, states):
             data['b'] = book
@@ -269,10 +283,10 @@ class Card:
             day += timedelta(days=1)
 
     def in_reach(self, rows):
-        """The detail list: from the Monday of this week through `ahead` days. Nothing on or ahead in those days: the
+        """The detail list: from the first day of this week (week_back) through `ahead` days. Nothing on or ahead in those days: the
         first event after them too, so the card says when the next one is ("Next Wed 4 Nov") instead of only that
         nothing is planned."""
-        first, last = -self.today.weekday() * 1440, (self.ahead + 1) * 1440
+        first, last = -week_back(self.today) * 1440, (self.ahead + 1) * 1440
         near = [row for row in rows if row['e'] > first and row['s'] < last]
         if not any(row['e'] > self.minutes(self.now) for row in near):
             near += [row for row in rows if row['s'] >= last][:1]

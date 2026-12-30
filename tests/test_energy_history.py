@@ -39,12 +39,17 @@ class TheWindow(unittest.TestCase):
         self.assertEqual(len(eh.window('day', 0, at(2026, 3, 29, 12), AMS).starts), 23)
         self.assertEqual(len(eh.window('day', 0, at(2026, 10, 25, 12), AMS).starts), 25)
 
-    def test_the_week_starts_on_monday(self):
-        w = eh.window('week', 0, at(2026, 12, 6, 10), AMS)  # a Sunday
-        self.assertEqual(w.start, at(2026, 11, 30))
+    def test_the_week_starts_on_sunday(self):
+        # zh-hant fork: a week from Sunday, as Taiwan's calendars start it.
+        w = eh.window('week', 0, at(2026, 12, 6, 10), AMS)  # a Sunday: its week starts today
+        self.assertEqual(w.start, at(2026, 12, 6))
         self.assertEqual(len(w.starts), 7)
-        self.assertEqual(w.now_index, 6)
+        self.assertEqual(w.now_index, 0)
         self.assertEqual(w.period, 'day')
+        w = eh.window('week', 0, at(2026, 12, 12, 10), AMS)  # the Saturday after: the last day of that week
+        self.assertEqual(w.start, at(2026, 12, 6))
+        self.assertEqual(w.now_index, 6)
+        self.assertEqual(eh.window('week', 1, at(2026, 12, 6, 10), AMS).start, at(2026, 11, 29))
 
     def test_last_month_and_its_days(self):
         w = eh.window('month', 1, at(2026, 12, 6), AMS)
@@ -61,8 +66,8 @@ class TheWindow(unittest.TestCase):
         self.assertEqual(w.period, 'month')
 
     def test_buckets_start_where_the_recorder_starts_its_rows(self):
-        w = eh.window('week', 0, at(2026, 12, 6), AMS)
-        self.assertEqual(w.starts[1], int(at(2026, 12, 1).timestamp()))
+        w = eh.window('week', 0, at(2026, 12, 6), AMS)  # its week from Sunday 6 December (zh-hant fork)
+        self.assertEqual(w.starts[1], int(at(2026, 12, 7).timestamp()))
 
 
 class InferConsumption(unittest.TestCase):

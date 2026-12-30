@@ -78,7 +78,7 @@ struct Options {
   bool busy_free = false;            // "Free or busy": the head says Free, Starts soon or Busy, the title second
   int soon = 0;                      // minutes before an event that the head calls "Starts soon" (0: never)
   std::string start_view;            // the full screen's first view: "", "up_next", "day", "week", "month"
-  bool from_monday = false;          // a week from its Monday instead of from today
+  bool from_monday = false;          // a week from its first day (Words::week_first) instead of from today
   int hours_from = 0, hours_to = 0;  // the hours a week shows (0, 0: the events' own, eight to eight at least)
   bool week_numbers = false;         // the month's weeks numbered (ISO 8601, as most of Europe counts them)
   bool room = false;  // "Status and booking": the room's state in one large word, green or red (a door's sign)
@@ -94,6 +94,9 @@ struct Words {
   std::array<std::string, 12> months, months_short;
   // zh-hant fork: dates as Taiwan writes them, the month first and as numbers: "12/29 週二".
   bool month_first = false;
+  // zh-hant fork: the day a week starts on, counted as Date::weekday counts (0 Monday .. 6 Sunday): 6, Sunday, as
+  // Taiwan's calendars start it (calendar_view.cpp). The month's grid, a week "from its first day" and "this week" follow it.
+  int week_first = 0;
   std::array<std::string, 4> views, view_notes;  // Up next, Day, Week, Month and a line under each in the choice
   std::string today_key;
   std::string booking;                       // a booking on its way ("Booking...")
@@ -102,6 +105,9 @@ struct Words {
   std::function<std::string(int)> clock;     // a minute of the day as the screen writes times
   std::function<std::string(int)> duration;  // minutes as the screen writes a span ("50 min", "2 h 10 min")
 };
+
+// How many days a weekday (0 Monday .. 6 Sunday) lies after the first day of its week (Words::week_first).
+inline int into_week(int weekday, const Words &wd) { return ((weekday - wd.week_first) % 7 + 7) % 7; }
 
 inline std::string with(const std::string &pattern, const std::string &value) {
   const auto at = pattern.find("{x}");
@@ -814,8 +820,8 @@ inline int list(Pen &p, int x, int y, int w, int h, const Data &d, Moment t, con
     yy += row_h(k, nd);
   }
   // "12 more this week" counts this week only. The app keeps the nearest events, so when the ones it sent reach past
-  // Sunday, none of this week was left out; when they do not, the rest is said without the week ("40 more").
-  const int sunday = 6 - d.weekday;
+  // the week's last day, none of this week was left out; when they do not, the rest is said without the week ("40 more").
+  const int sunday = 6 - into_week(d.weekday, wd);  // the week's last day (Words::week_first), from today
   bool past_week = false;
   for (const auto &e : d.events) past_week |= shown_day(e, t.day) > sunday;
   int week_rest = 0;
@@ -851,8 +857,8 @@ inline bool week_fits(const Measure &m, int w, int h, bool card = true) {
   return fit_days(m, w) >= (card ? 4 : 3) && (h - header_h(m) - 2 * allday_h(m) - L(m, SMALL)) / hour_pref(m) >= 6;
 }
 
-inline int week_start(const Data &d, Moment t, const Options &o) {
-  return o.from_monday ? t.day - date_of(d, t.day).weekday : t.day;
+inline int week_start(const Data &d, Moment t, const Options &o, const Words &wd) {
+  return o.from_monday ? t.day - into_week(date_of(d, t.day).weekday, wd) : t.day;
 }
 
 // The day's list, which the month keeps beside it (defined with the day view below).
@@ -1652,7 +1658,7 @@ struct FullPlan {
   // The strip of days runs from today, a week at a time, as the week does; under it the day as a list. On tall glass a
   // list would leave half the glass empty: there the hours stand under each other.
   void day() {
-    const int week0 = week_start(d, t, o), off = st.day - week0;
+    const int week0 = week_start(d, t, o, wd), off = st.day - week0;
     day_strip(p, x, y, w, d, t, wd, st.day, week0 + 7 * (off >= 0 ? off / 7 : -((6 - off) / 7)));
     const int top = y + strip_height(m) + P(12, 6), room = bottom() - top;
     if (room / hour_pref(m) >= 12) return day_hours(top);
@@ -1682,7 +1688,7 @@ inline View plan_full(Full &f, const Measure &m, int width, int height, int marg
   const bool week_ok = week_fits(m, w, h, false);
   if (v == WEEK && !week_ok) v = BLOCKS;
   // The week moves by the days it shows: three days on narrow glass, so forward shows the next three, none skipped.
-  const int fits = fit_days(m, w), days = v == BLOCKS ? 7 : fits, first = week_start(d, t, o) + days * st.week;
+  const int fits = fit_days(m, w), days = v == BLOCKS ? 7 : fits, first = week_start(d, t, o, wd) + days * st.week;
   // Fewer days than a week are named by their count, "3 days", as Google's calendar does; the key and its choice agree.
   const std::string week_word = week_ok && fits < 7 ? with(wd.days_view, std::to_string(fits)) : wd.views[2];
   const std::string word = v == WEEK ? week_word : view_word(wd, v);

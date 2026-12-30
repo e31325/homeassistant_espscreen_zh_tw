@@ -2940,9 +2940,9 @@
           "month": "月"
         },
         "week_start": "一週起始日",
-        "week_start_hint": "「今天」讓接下來的日子保持在畫面中；「星期一」顯示整個日曆週。",
+        "week_start_hint": "「今天」讓接下來的日子保持在畫面中；「星期日」顯示從星期日開始的整週。",
         "week_start_today": "今天",
-        "week_start_monday": "星期一",
+        "week_start_monday": "星期日",
         "hours": "時段",
         "hours_hint": "週視圖顯示的時段。「自動」依活動調整，至少早上八點到晚上八點；超出範圍的會另外計數。",
         "hours_auto": "自動",

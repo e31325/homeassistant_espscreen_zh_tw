@@ -4,7 +4,7 @@ A screen with the energy history (module `energy_history`, a board with 8 MB of 
 period (`esphome.screen_energy`), and the app answers with the bars and the totals the card draws:
 
 - the period is a day, a week, a month or a year, `back` periods before the one that holds now, in Home Assistant's
-  time zone; the week starts on Monday. Its statistics come per hour for a day, per day for a week and a month and per
+  time zone; the week starts on Sunday (zh-hant fork, Taiwan's habit; the original on Monday). Its statistics come per hour for a day, per day for a week and a month and per
   month for a year, as `getSuggestedPeriod` in Home Assistant's data/energy.ts picks them;
 - one `recorder/statistics_during_period` call with `types: ['change']` and `units: {'energy': 'kWh'}` holds every
   statistic the Energy settings name, as the dashboard asks for them;
@@ -87,8 +87,9 @@ def window(span: str, back: int, now: datetime, tz: tzinfo) -> Window:
         first = int(start.timestamp())
         starts = list(range(first, int(end.timestamp()), 3600))
     elif span == 'week':
-        monday = (midnight - timedelta(days=local.weekday()) - timedelta(weeks=back)).date()
-        days = [monday + timedelta(days=i) for i in range(8)]
+        # zh-hant fork: from Sunday. The screen names each bar's day from its own time, so nothing there changes.
+        sunday = (midnight - timedelta(days=(local.weekday() + 1) % 7) - timedelta(weeks=back)).date()
+        days = [sunday + timedelta(days=i) for i in range(8)]
         edges = [datetime(d.year, d.month, d.day, tzinfo=tz) for d in days]
         start, end = edges[0], edges[-1]
         starts = [int(e.timestamp()) for e in edges[:-1]]

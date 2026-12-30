@@ -171,6 +171,20 @@ int main() {
       const auto here = days_shown(0, from_monday), next = days_shown(1, from_monday), back = days_shown(-1, from_monday);
       assert(!here.empty() && next.front() == here.back() + 1 && back.back() == here.front() - 1);
     }
+    // zh-hant fork: a week from Sunday (Words::week_first 6). Today is Wednesday 14 October 2026 (day 0); the 1st, day
+    // -13, is a Thursday. The month's grid starts on the Monday (-16) or the Sunday (-17) on or before it, and a week
+    // "from its first day" on this week's Monday (-2) or Sunday (-3).
+    for (int first : {0, 6}) {
+      Words sw = words();
+      sw.week_first = first;
+      Options so; so.from_monday = true;
+      assert(week_start(d, now, so, sw) == (first == 6 ? -3 : -2));
+      State ms; ms.view = MONTH; Full mf;
+      if (plan_full(mf, m, b.width, b.height, 14, d, now, so, sw, "Family", ms) != MONTH) continue;
+      int earliest = 1 << 20;
+      for (auto &h : mf.fixed.hits) if (h.kind == HIT_DAY) earliest = std::min(earliest, h.arg);
+      assert(earliest == (first == 6 ? -17 : -16));
+    }
     // A day with an event every hour (GitHub #589): the day and Up next scroll through all of them on small glass, and
     // no event is left out of either.
     {

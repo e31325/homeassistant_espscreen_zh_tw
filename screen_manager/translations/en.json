@@ -2940,9 +2940,9 @@
           "month": "Month"
         },
         "week_start": "Week starts",
-        "week_start_hint": "Today keeps the coming days in view; Monday shows the calendar week.",
+        "week_start_hint": "Today keeps the coming days in view; Sunday shows the calendar week.",
         "week_start_today": "Today",
-        "week_start_monday": "Monday",
+        "week_start_monday": "Sunday",
         "hours": "Hours",
         "hours_hint": "The hours the week shows. Automatic follows the events, at least eight to eight; what falls outside is counted.",
         "hours_auto": "Automatic",

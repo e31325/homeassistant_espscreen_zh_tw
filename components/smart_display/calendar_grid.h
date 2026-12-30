@@ -297,8 +297,8 @@ inline void week(Pen &p, int x, int y, int w, int h, const Data &d, Moment t, co
   WeekShape ws;
   ws.bare = bare;
   ws.days = bare ? 7 : fit_days(m, w);
-  // A week on a wall starts today: the days to come, not the ones gone since Monday (as Skylight's users keep it).
-  ws.d0 = week_start(d, t, o);
+  // A week on a wall starts today: the days to come, not the ones gone since the week began (as Skylight's users keep it).
+  ws.d0 = week_start(d, t, o, wd);
   ws.gw = bare ? m.width(SMALL, "00") + P(10, 6) : gutter(m, &wd);
   ws.cw = (w - ws.gw) / ws.days;
   int yy = y + week_heads(p, x, y, ws, d, t, wd);
@@ -394,7 +394,7 @@ struct MonthGrid {
   int x, y;
   bool below;                          // the chosen day's events stand under it
   Face num;                            // the days' numbers
-  int month = 0, first = 0, rows = 0;  // the month on show; the grid's first day, the Monday on or before the first
+  int month = 0, first = 0, rows = 0;  // the month on show; the grid's first day: the week's first day on or before the 1st
   int ox = 0, cw = 0, ch = 0, h = 0;
   int head = 0;  // the weekdays' row
   int dot = 0, circle = 0, dot_gap = 0;
@@ -413,8 +413,9 @@ struct MonthGrid {
     const int start = month_start(this->d, this->t.day, ahead);
     const Date at = date_of(this->d, start);
     this->month = at.month;
-    this->first = start - at.weekday;
-    this->rows = (at.weekday + days_in(at.year, at.month) + 6) / 7;
+    const int lead = into_week(at.weekday, this->wd);  // zh-hant fork: the grid starts on Words::week_first
+    this->first = start - lead;
+    this->rows = (lead + days_in(at.year, at.month) + 6) / 7;
     this->dot = P(8, 4);
     this->circle = L(this->p.m, this->num) + P(2, 0);
     this->dot_gap = P(4, 2);
@@ -432,14 +433,17 @@ struct MonthGrid {
   }
 
   void draw(int numbers) const {
-    for (int k = 0; k < 7; ++k)
-      this->p.text(this->ox + k * this->cw, this->y, this->cw, SMALL, Paint{k >= 5 ? SUBTLE : MUTED}, this->wd.days[k],
-                   CENTRE);
-    // Week numbers: a narrow quiet column at the left of the weeks.
+    for (int k = 0; k < 7; ++k) {
+      const int weekday = (k + this->wd.week_first) % 7;  // the column's day, 0 Monday .. 6 Sunday
+      this->p.text(this->ox + k * this->cw, this->y, this->cw, SMALL, Paint{weekday >= 5 ? SUBTLE : MUTED},
+                   this->wd.days[weekday], CENTRE);
+    }
+    // Week numbers: a narrow quiet column at the left of the weeks; a row from Sunday is numbered by its Monday.
+    const int monday = into_week(0, this->wd);
     for (int r = 0; numbers && r < this->rows; ++r)
       this->p.text(this->x, this->number_y(this->row_y(r) + 1) + (this->circle - L(this->p.m, SMALL)) / 2,
-                   numbers - P(6, 3), SMALL, Paint{SUBTLE}, std::to_string(iso_week(this->d, this->first + 7 * r)),
-                   RIGHT);
+                   numbers - P(6, 3), SMALL, Paint{SUBTLE},
+                   std::to_string(iso_week(this->d, this->first + 7 * r + monday)), RIGHT);
     for (int r = 0; r <= this->rows; ++r)
       this->p.box(this->ox, std::min(this->row_y(r), this->y + this->h - 1), this->cw * 7, 1, Paint{GRID});
     for (int i = 0; i < this->rows * 7; ++i) this->cell(i);
@@ -448,7 +452,7 @@ struct MonthGrid {
   void cell(int i) const {
     const int day = this->first + i, cx = this->ox + (i % 7) * this->cw, cy = this->row_y(i / 7) + 1;
     const Date date = date_of(this->d, day);
-    const bool in = date.month == this->month, weekend = (i % 7) >= 5;
+    const bool in = date.month == this->month, weekend = date.weekday >= 5;
     if (day == this->sel)
       this->p.box(cx + P(3, 1), cy + P(3, 1), this->cw - P(6, 2), this->ch - P(6, 3), Paint{TRACK}, P(10, 5));
     this->p.hit(cx, cy, this->cw, this->ch, HIT_DAY, day);

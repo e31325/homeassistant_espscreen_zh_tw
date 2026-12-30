@@ -3391,9 +3391,9 @@
           "month": "Mês"
         },
         "week_start": "A semana começa",
-        "week_start_hint": "Hoje mantém à vista os próximos dias; segunda-feira mostra a semana do calendário.",
+        "week_start_hint": "Hoje mantém à vista os próximos dias; domingo mostra a semana do calendário.",
         "week_start_today": "Hoje",
-        "week_start_monday": "Segunda-feira",
+        "week_start_monday": "Domingo",
         "hours": "Horas",
         "hours_hint": "As horas que a semana mostra. Automático segue os eventos, pelo menos das oito às oito; o que fica de fora é contado.",
         "hours_auto": "Automático",

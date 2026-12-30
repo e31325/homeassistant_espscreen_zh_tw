@@ -63,13 +63,15 @@ static const cc::Words &words() {
   w.booking = tr(txt::calendar_booking);
   w.calendars = tr(txt::calendar_calendars);
   w.also = tr(txt::calendar_also);
-  // The date words start on Sunday (screen.date); the card's weeks start on Monday.
+  // The date words start on Sunday (screen.date); these arrays on Monday, as Date::weekday counts (Words::week_first
+  // says which day a week starts on).
   for (int i = 0; i < 7; ++i) {
     w.days[i] = tr(txt::date_weekdays_short + (i + 1) % 7);
     w.days_long[i] = tr(txt::date_weekdays + (i + 1) % 7);
     w.letters[i] = tr(txt::date_weekdays_min + (i + 1) % 7);
   }
   w.month_first = std::strncmp(screen_text::LANGUAGE, "zh", 2) == 0;  // zh-hant fork
+  w.week_first = 6;  // zh-hant fork: weeks start on Sunday, whatever the language (Taiwan's habit)
   for (int i = 0; i < 12; ++i) {
     w.months[i] = tr(txt::date_months + i);
     w.months_short[i] = tr(txt::date_months_short + i);

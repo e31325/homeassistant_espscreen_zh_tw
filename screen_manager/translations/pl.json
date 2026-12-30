@@ -3391,9 +3391,9 @@
           "month": "Miesiąc"
         },
         "week_start": "Tydzień zaczyna się",
-        "week_start_hint": "Dziś trzyma w widoku najbliższe dni; poniedziałek pokazuje tydzień kalendarzowy.",
+        "week_start_hint": "Dziś trzyma w widoku najbliższe dni; niedziela pokazuje tydzień kalendarzowy.",
         "week_start_today": "Dziś",
-        "week_start_monday": "Poniedziałek",
+        "week_start_monday": "Niedziela",
         "hours": "Godziny",
         "hours_hint": "Godziny, które pokazuje tydzień. Automatycznie podąża za wydarzeniami, co najmniej od ósmej do ósmej; to, co wypada poza nimi, jest liczone.",
         "hours_auto": "Automatycznie",

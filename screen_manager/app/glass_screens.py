@@ -202,13 +202,15 @@ class GlassScreens:
 
 # ---- Updates over Wi-Fi (zh-hant/glass_release.py makes them) ----
 # Where the newest build is told: the release "glass" of this fork, or `prebuilt_source`/glass for a test on the local
-# network. guition.json there names the build and its OTA image (zh-hant/glass_release.py).
+# network. One fixed firmware per board: <board>.json there (guition.json for a Guition 4848S040) names that board's
+# build and its OTA image (zh-hant/glass_release.py --board). A board with no such file has no updates over Wi-Fi.
 BUILD_SENSOR = 'Screen build'
 BUILD = re.compile(r'[0-9]{6}\.[0-9]{1,3}')
 OTA_PORT = 3232
 LOOK_EVERY = 3600          # seconds between looks at the newest build
 FOLLOW_SECONDS = 240       # how long a screen may take to come back with its new build
 MOST_OTA = 8 * 1024 * 1024
+BOARD_KEY = re.compile(r'[a-z0-9][a-z0-9-]{0,30}')
 
 
 def build_tuple(text):
@@ -232,30 +234,47 @@ class GlassUpdates:
     def __init__(self, glass, folder, source=None):
         self.glass, self.folder = glass, Path(folder)
         self.source = source
-        self.latest, self.looked = None, 0.0
+        self.latest, self.looked = {}, {}  # board -> its newest build (<board>.json), board -> when it was last read
         self.jobs = {}  # node -> {'state', 'message', 'build'}
         self.looking = asyncio.Lock()
 
-    async def newest(self, again=False):
-        """guition.json of the newest build, or None when it cannot be read."""
+    def board_of(self, screen):
+        """The board a screen says it is ("Screen board", discovery's `board`), else the one it said when it was added."""
+        for board in (screen.get('board'), (self.glass.kept.get(screen.get('node') or '') or {}).get('board')):
+            if isinstance(board, str) and board != 'unknown' and BOARD_KEY.fullmatch(board):
+                return board
+        return None
+
+    async def newest(self, board, again=False):
+        """<board>.json of that board's newest build, or None when there is none or it cannot be read."""
         import aiohttp
+        if not isinstance(board, str) or not BOARD_KEY.fullmatch(board):
+            return None
         async with self.looking:
-            if not again and self.looked and time.monotonic() - self.looked < LOOK_EVERY:
-                return self.latest
+            if not again and board in self.looked and time.monotonic() - self.looked[board] < LOOK_EVERY:
+                return self.latest.get(board)
             source = self.source or glass_source()
             found = None
             try:
                 async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as http:
-                    async with http.get(f'{source}/guition.json') as response:
+                    async with http.get(f'{source}/{board}.json') as response:
                         if response.status == 200:
                             found = await response.json(content_type=None)
             except (aiohttp.ClientError, TimeoutError, ValueError) as error:
-                LOG.info('No answer about the newest screen firmware: %s', type(error).__name__)
+                LOG.info('No answer about the newest firmware of %s: %s', board, type(error).__name__)
             if isinstance(found, dict) and found.get('format') == 1 and build_tuple(found.get('build')) \
-                    and isinstance(found.get('ota'), dict) and re.fullmatch(r'[A-Za-z0-9._-]{1,120}', str(found['ota'].get('file', ''))):
-                self.latest = {**found, 'source': source}
-            self.looked = time.monotonic()
-            return self.latest
+                    and found.get('board', board) == board and isinstance(found.get('ota'), dict) \
+                    and re.fullmatch(r'[A-Za-z0-9._-]{1,120}', str(found['ota'].get('file', ''))):
+                self.latest[board] = {**found, 'source': source}
+            self.looked[board] = time.monotonic()
+            return self.latest.get(board)
+
+    async def look(self, screens, again=False):
+        """The newest build of every board a screen set up on the glass is."""
+        boards = {self.board_of(screen) for screen in screens
+                  if NODE.fullmatch(screen.get('node') or '') and self.glass.key_of(screen['node'])}
+        for board in sorted(b for b in boards if b):
+            await self.newest(board, again)
 
     @staticmethod
     def build_of(screen, registry, states):
@@ -267,21 +286,23 @@ class GlassUpdates:
         return None
 
     def view(self, screens, registry, states):
-        """Every screen set up on the glass with its build, whether the newest is newer, and an update under way."""
-        latest = self.latest or {}
-        newest = build_tuple(latest.get('build'))
+        """Every screen set up on the glass with its board, its build, its board's newest build, whether that is newer,
+        and an update under way."""
         out = []
         for screen in screens:
             node = screen.get('node')
             if not node or not NODE.fullmatch(node) or not self.glass.key_of(node):
                 continue
+            board = self.board_of(screen)
+            latest = self.latest.get(board) or {}
+            newest = build_tuple(latest.get('build'))
             build = screen.get('build') or self.build_of(screen, registry, states)
             current = build_tuple(build)
             out.append({'node': node, 'id': screen.get('id'), 'name': screen.get('name'), 'online': bool(screen.get('online', True)),
-                        'build': build, 'due': bool(newest and (current is None or current < newest)),
+                        'board': board, 'build': build, 'due': bool(newest and (current is None or current < newest)),
+                        'latest': {key: latest.get(key) for key in ('build', 'notes', 'released', 'firmware')} if latest else None,
                         'job': self.jobs.get(node)})
-        return {'latest': {key: latest.get(key) for key in ('build', 'notes', 'released', 'firmware')} if latest else None,
-                'screens': out}
+        return {'screens': out}
 
     def start(self, node, screen, host):
         """Send the newest build to one screen, in the background; the view follows it in `job`."""
@@ -289,15 +310,16 @@ class GlassUpdates:
             raise ValueError(t('addon.glass.no_key'))
         if (self.jobs.get(node) or {}).get('state') in ('downloading', 'sending', 'restarting'):
             return self.jobs[node]
-        self.jobs[node] = {'state': 'downloading', 'message': '', 'build': (self.latest or {}).get('build')}
-        asyncio.get_running_loop().create_task(self.run(node, host))
+        board = self.board_of(screen)
+        self.jobs[node] = {'state': 'downloading', 'message': '', 'build': (self.latest.get(board) or {}).get('build')}
+        asyncio.get_running_loop().create_task(self.run(node, host, board))
         return self.jobs[node]
 
     async def image(self, latest):
         """The OTA image of a build, checked against its sha256; kept in the app's folder for the next screen."""
         import aiohttp
         entry = latest['ota']
-        path = self.folder / 'glass-firmware' / entry['file']
+        path = self.folder / 'glass-firmware' / entry['file']  # its board's name is in it (glass_release.py)
         if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == entry.get('sha256'):
             return path
         # The whole file, in pieces: StreamReader.read(n) gives what has come so far (a few KB), not n bytes.
@@ -316,15 +338,19 @@ class GlassUpdates:
         if hashlib.sha256(data).hexdigest() != entry.get('sha256'):
             raise ValueError(t('addon.glass.bad_download'))
         path.parent.mkdir(parents=True, exist_ok=True)
+        # The older builds of the same board go (tessera-zh-hant-<model>-<build>.ota.bin); another board's stays.
+        def model(name):
+            return re.sub(r'-[0-9]{6}\.[0-9]{1,3}\.ota\.bin$', '', name)
         for old in path.parent.glob('*.ota.bin'):
-            old.unlink()
+            if model(old.name) == model(path.name):
+                old.unlink()
         path.write_bytes(data)
         return path
 
-    async def run(self, node, host):
+    async def run(self, node, host, board):
         job = self.jobs[node]
         try:
-            latest = await self.newest(again=True)
+            latest = await self.newest(board, again=True)
             if not latest:
                 raise ValueError(t('addon.glass.no_release'))
             job['build'] = latest['build']

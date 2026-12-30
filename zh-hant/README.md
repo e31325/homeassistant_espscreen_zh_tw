@@ -166,11 +166,21 @@ add-on 多了一個選填設定 `prebuilt_source`（留空照舊讀 GitHub；環
 
 ```bash
 .venv-esphome-2026.11.1/bin/python zh-hant/glass_release.py 261230.1 --notes "這版改了什麼"
+.venv-esphome-2026.11.1/bin/python zh-hant/glass_release.py 261230.1 --board jc8012p4a1 --notes "首版"
 ```
 
-- 版號 `YYMMDD.N`，螢幕以「Screen build」感測器回報，附加元件比它判斷要不要更新。
-- 產出在 `local-test/glass/`：整片 `tessera-zh-hant-guition-esp32-s3-4848s040-fixed.bin`、Wi-Fi 更新用 `*.ota.bin`、版本資訊 `guition.json`。
+- 一個型號一個固定韌體，`--board` 選型號（預設 `guition`）。可選的型號是 `tools/prebuilt.py` 編得出來、而且只賣一種面板的：
+  `guition`、`jc8012p4a1`、`jc8012p4a1v2`、`jc8012p4a1v3`、`reterminald1001`、`waveshare101`、`waveshare101v3`
+  （`--help` 會列出目前的清單）。原作者只替「推薦」的螢幕系列做預編韌體；SenseCAP D1 有 GX／DX 兩種面板，螢幕只回報
+  型號分不出面板，Wi-Fi 更新可能送錯，所以不列。
+- 版號 `YYMMDD.N`，螢幕以「Screen build」感測器回報，附加元件依螢幕回報的型號（「Screen board」）讀 `<board>.json`，
+  比版號判斷要不要更新。沒有 `<board>.json` 的型號不會出現更新按鈕。
+- 產出在 `local-test/glass/`：整片 `tessera-zh-hant-<型號>-fixed.bin`、Wi-Fi 更新用 `tessera-zh-hant-<型號>-<版號>.ota.bin`、
+  版本資訊 `<board>.json`。`<型號>` 取自 `boards.yaml` 的 name＋model，例如 `guition-esp32-s3-4848s040`。
+- **新型號第一次發佈前要實機測**：用 USB 燒整片映像，確認螢幕上能選 Wi-Fi、鍵盤好按、附加元件掃描得到並能加入；
+  再編一個較新的版號用 `--local` 放到區網，測一次 Wi-Fi 更新。Guition 4848S040 以外的型號都還沒實機測過。
 - `--local /Volumes/config/www/tessera-prebuilt/glass`：先放到 HA 區網測（附加元件選項 `prebuilt_source` 指到
   `http://homeassistant:8123/local/tessera-prebuilt`）。
-- `--publish`：上傳到 GitHub release `glass`（同名檔覆蓋，`guition.json` 最後上傳），附加元件預設從這裡讀。
+- `--publish`：上傳到 GitHub release `glass`（各型號檔名不同，共用這個 release；同名檔覆蓋，`<board>.json` 最後上傳），
+  再依 release 裡有哪些 `<board>.json` 重寫 release 標題與說明的型號表。附加元件預設從這裡讀。
 

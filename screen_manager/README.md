@@ -5,7 +5,7 @@
 這是 [MaxGramser/homeassistant_espscreen](https://github.com/MaxGramser/homeassistant_espscreen)（Tessera）的
 正體中文 fork，由 [xangin](https://github.com/xangin/homeassistant_espscreen) 維護：
 
-- **完全中文化**：附加元件、編輯器、螢幕畫面、日期（12/29 週二）都是正體中文，字型含常用 3500 字以上。
+- **完全中文化**：附加元件、編輯器、螢幕畫面、日期（12/29 週二，一週從週日開始）都是正體中文，字型含常用 3500 字以上。
 - **簡化配對**：Guition ESP32-S3-4848S040（4 吋 480×480）只要燒同一個固定韌體，在螢幕上選 Wi-Fi，
   再到附加元件按「新增螢幕 → 加入」就好，不用先編輯、不用填 Wi-Fi。
 - **Wi-Fi 一鍵更新**：有新版時，編輯器的螢幕名稱旁會出現「更新韌體」，設定全部保留。

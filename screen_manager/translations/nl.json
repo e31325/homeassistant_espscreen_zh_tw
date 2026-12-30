@@ -2920,9 +2920,9 @@
           "month": "Maand"
         },
         "week_start": "Week begint",
-        "week_start_hint": "Vandaag houdt de komende dagen in beeld; maandag toont de kalenderweek.",
+        "week_start_hint": "Vandaag houdt de komende dagen in beeld; zondag toont de kalenderweek.",
         "week_start_today": "Vandaag",
-        "week_start_monday": "Maandag",
+        "week_start_monday": "Zondag",
         "hours": "Uren",
         "hours_hint": "De uren die de week toont. Automatisch volgt de afspraken, minstens acht tot acht; wat erbuiten valt wordt geteld.",
         "hours_auto": "Automatisch",

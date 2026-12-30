@@ -6,7 +6,7 @@ zone; a calendar's colour is its registry's own, else the frontend's palette by 
 import json
 import sys
 import unittest
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -31,8 +31,20 @@ class Card(unittest.TestCase):
     def test_today_and_window(self):
         data = card()
         self.assertEqual(data['d'], [2026, 10, 11, 6])
-        # From the Monday of this week through the days ahead.
+        # From the first day of this week through the days ahead: today is a Sunday, the Monday before it the earlier
+        # of the two days a week may start on (a week from Sunday starts today).
         self.assertEqual(data['r'], [-6, cf.AHEAD_DEFAULT])
+
+    def test_a_week_from_sunday_finds_its_days(self):
+        # zh-hant fork: the screen's weeks start on Sunday, the original's on Monday; the app sends what either needs.
+        for day, back in ((date(2026, 10, 12), 1), (date(2026, 10, 14), 3), (date(2026, 10, 11), 6)):
+            self.assertEqual(cf.week_back(day), back)
+        # October 2026 starts on a Thursday: the grid from Sunday 27 September, from Monday 28 September.
+        start, days = cf.glance_days(date(2026, 10, 11))
+        self.assertEqual((start, days), (date(2026, 9, 27), 43))
+        # November 2026 starts on a Sunday: the grid from Sunday 1 November, from Monday 26 October.
+        start, days = cf.glance_days(date(2026, 11, 20))
+        self.assertEqual((start, days), (date(2026, 10, 26), 48))
 
     def test_all_day_spans_whole_days_with_an_exclusive_end(self):
         sprint = next(row for row in card()['e'] if row[4] == 'Sprint week')
@@ -83,7 +95,7 @@ class Card(unittest.TestCase):
     def test_month_glance_marks_the_days(self):
         data = card(calendars=['calendar.family'])
         start, masks = data['g']
-        self.assertEqual(len(masks), 42)
+        self.assertEqual(len(masks), 43)  # six weeks from Sunday 27 September or from Monday 28 September
         today = -start
         self.assertTrue(masks[today] & 1 and masks[today] & 2)  # Work and Family both have something today
 
