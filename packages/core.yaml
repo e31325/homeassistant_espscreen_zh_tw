@@ -33,8 +33,6 @@ substitutions:
   # Chinese glyphs are included even when the UI language stays English, because HA entity names
   # can be Chinese independently of the screen UI language.
   SCRIPT_GLYPHS: '${ SCRIPT_GLYPHS_HAN + (SCRIPT_GLYPHS_CYRILLIC if LANGUAGE.split("-")[0] in ["ru"] else "") }'
-
-  SCRIPT_GLYPHS: '${ SCRIPT_GLYPHS_CYRILLIC if LANGUAGE.split("-")[0] in ["ru"] else "" }'
   
   # Swipe between pages on a screen that has stored no choice of its own: off, as every screen set up before had it, so
   # an update changes nothing there. New screen writes "1" into a new screen's own YAML, which then swipes and opens the
