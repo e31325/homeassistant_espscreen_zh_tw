@@ -21,7 +21,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/e31325/homeassistant_espscreen_zh_tw.git
-      ref: ${GITHUB_REF}
+      ref: main
       path: components
     refresh: 0s
     components: [smart_display]
