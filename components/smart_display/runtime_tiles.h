@@ -971,7 +971,7 @@ inline void expire_calls(uint32_t now) {
     if (!c.id || now - c.since < 8000) continue;
     const uint32_t id = c.id;
     c = {};
-    esphome::api::global_api_server->handle_action_response(id, false, esphome::ProgmemStringRef(esphome::StringRef(NO_ANSWER, 9)));
+    esphome::api::global_api_server->handle_action_response(id, false, esphome::StringRef(NO_ANSWER, 9));
   }
 }
 #endif
