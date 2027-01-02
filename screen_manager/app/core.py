@@ -2684,7 +2684,8 @@ def state_message(index, tile, states, extra=None, precision=None, entry=None, u
         bounded['target_temp_step'] = 1 if units.get('temperature') == '°F' else 0.5
     options = screen_options(tile, attrs, state.get('state'), entry)
     return {'v': 1, 'op': 'state', 'i': index, 'entity': tile['entity'],
-            'name': short(tile['name'] or attrs.get('friendly_name') or tile['entity'], 80),
+ #'name': short(tile['name'] or attrs.get('friendly_name') or tile['entity'], 80),
+            'name': short(attrs.get('friendly_name') or tile['name'] or tile['entity'], 80),
             'state': short(rounded_state(state.get('state', 'unavailable'), precision) if tile['entity'].startswith('sensor.') else state.get('state', 'unavailable'), 160), 'a': bounded,
             **({'o': options} if options is not None else {}), **({'x': extra} if extra else {})}
 
